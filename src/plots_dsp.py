@@ -336,3 +336,4 @@ def plot_all_dsp(
         "pca_components": sciezka_pca,
         "variance_and_primary": sciezka_wariancji,
     }
+    #dodatkowy push
