@@ -1,181 +1,222 @@
 from pathlib import Path
-import time
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
+
+
+def _przygotuj_katalog(sciezka_pliku: str | Path) -> Path:
+    """Tworzy katalog nadrzędny dla wskazanego pliku, jeśli jeszcze nie istnieje."""
+    sciezka = Path(sciezka_pliku)
+    sciezka.parent.mkdir(parents=True, exist_ok=True)
+    return sciezka
+
+
+def _os_czasu_sekundy(dlugosc: int, czestotliwosc_hz: float) -> np.ndarray:
+    """Buduje oś czasu w sekundach dla tablicy o zadanej liczbie próbek."""
+    liczba_probek = int(dlugosc)
+    if liczba_probek <= 0:
+        return np.empty((0,), dtype=np.float64)
+
+    fs = float(czestotliwosc_hz)
+    if fs > 0.0:
+        dt = 1.0 / fs
+    else:
+        dt = 1.0
+
+    return np.arange(liczba_probek, dtype=np.float64) * dt
 
 
 def rysuj_wariancje_i_progi(
     wariancja_1d,
-    prog_obecnosci,
-    prog_skoku,
-    sciezka_wyjsciowa,
-    czestotliwosc_hz=20.0,
-):
-    """Zapisuje statyczny wykres wariancji do pliku PNG."""
-    tablica = np.asarray(wariancja_1d, dtype=np.float64)
-    if tablica.size == 0:
-        return
+    prog_obecnosci: float,
+    prog_skoku: float,
+    sciezka_wyjsciowa: str | Path,
+    czestotliwosc_hz: float = 20.0,
+) -> Path:
+    """Zapisuje wykres przebiegu wariancji wraz z progami obecności i gwałtownego ruchu."""
+    sciezka = _przygotuj_katalog(sciezka_wyjsciowa)
+    dane = np.asarray(wariancja_1d, dtype=np.float64).ravel()
+    os_czasu = _os_czasu_sekundy(len(dane), czestotliwosc_hz)
 
-    czas = np.arange(tablica.size, dtype=np.float64) / float(czestotliwosc_hz)
-    sciezka = Path(sciezka_wyjsciowa)
-    sciezka.parent.mkdir(parents=True, exist_ok=True)
+    figura, os = plt.subplots(figsize=(10, 4.5))
+    if dane.size > 0:
+        os.plot(os_czasu, dane, label="Wariancja krocząca", linewidth=1.4)
+        os.set_title("Wariancja sygnału CSI oraz progi detekcji")
+    else:
+        os.set_title("Wariancja sygnału CSI oraz progi detekcji (brak danych)")
 
-    plt.figure(figsize=(10, 4))
-    plt.plot(czas, tablica, label="Wariancja sygnału", color="steelblue", linewidth=1.5)
-    plt.axhline(prog_obecnosci, color="orange", linestyle="--", label=f"Próg obecności ({prog_obecnosci})")
-    plt.axhline(prog_skoku, color="red", linestyle="--", label=f"Próg skoku ({prog_skoku})")
-    plt.title("Wariancja sygnału CSI i wykryte zdarzenia")
-    plt.xlabel("Czas [s]")
-    plt.ylabel("Wariancja")
-    plt.legend()
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.savefig(sciezka)
-    plt.close()
+    os.axhline(
+        float(prog_obecnosci),
+        linestyle="--",
+        label=f"Próg obecności ({float(prog_obecnosci):.4g})",
+    )
+    os.axhline(
+        float(prog_skoku),
+        linestyle=":",
+        label=f"Próg gwałtownego ruchu ({float(prog_skoku):.4g})",
+    )
+    os.set_xlabel("Czas [s]")
+    os.set_ylabel("Wariancja")
+    os.legend(loc="upper right")
+    os.grid(True, alpha=0.3)
+
+    figura.tight_layout()
+    figura.savefig(str(sciezka), dpi=150)
+    plt.close(figura)
+    return sciezka
 
 
 def rysuj_widmo_oddechu(
-    sygnal_1d,
-    sciezka_wyjsciowa,
-    czestotliwosc_hz=20.0,
-    pasmo_hz=(0.1, 0.6),
-):
-    """Zapisuje statyczny wykres widma FFT do pliku PNG."""
-    tablica = np.asarray(sygnal_1d, dtype=np.float64)
-    if tablica.size < 16:
-        return
+    sygnal_oddechu_1d,
+    sciezka_wyjsciowa: str | Path,
+    czestotliwosc_hz: float = 20.0,
+    pasmo_hz: tuple[float, float] = (0.1, 0.6),
+) -> Path:
+    """Zapisuje przebieg czasowy sygnału oddechowego oraz widmo FFT w zadanym paśmie."""
+    sciezka = _przygotuj_katalog(sciezka_wyjsciowa)
+    sygnal = np.asarray(sygnal_oddechu_1d, dtype=np.float64).ravel()
+    fs = float(czestotliwosc_hz)
+    if fs <= 0.0:
+        fs = 20.0
 
-    n = tablica.size
-    wycentrowany = tablica - np.mean(tablica)
-    okno = np.hanning(n)
-    widmo = np.abs(np.fft.rfft(wycentrowany * okno)) / (n / 2.0)
-    czestotliwosci = np.fft.rfftfreq(n, d=1.0 / float(czestotliwosc_hz))
+    figura, osie = plt.subplots(2, 1, figsize=(10, 6))
 
-    sciezka = Path(sciezka_wyjsciowa)
-    sciezka.parent.mkdir(parents=True, exist_ok=True)
+    if sygnal.size > 0:
+        os_czasu = _os_czasu_sekundy(len(sygnal), fs)
+        osie[0].plot(os_czasu, sygnal, label="Sygnał oddechowy (1D)", linewidth=1.2)
+        osie[0].set_title("Przebieg sygnału pod analizę oddechu")
+        osie[0].set_xlabel("Czas [s]")
+        osie[0].set_ylabel("Amplituda")
+        osie[0].legend(loc="upper right")
+        osie[0].grid(True, alpha=0.3)
 
-    plt.figure(figsize=(10, 4))
-    plt.plot(czestotliwosci, widmo, color="navy", linewidth=1.5, label="Widmo FFT")
-    plt.axvspan(pasmo_hz[0], pasmo_hz[1], color="lightgreen", alpha=0.35, label="Pasmo oddechu")
-    plt.xlim(0.0, 1.5)
-    plt.title("Widmo częstotliwościowe (FFT) — detekcja oddechu")
-    plt.xlabel("Częstotliwość [Hz]")
-    plt.ylabel("Amplituda")
-    plt.legend()
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.savefig(sciezka)
-    plt.close()
+        # Usuwamy składową stałą przed FFT
+        sygnal_bez_dc = sygnal - np.mean(sygnal)
+        n_fft = len(sygnal_bez_dc)
+        if n_fft >= 4:
+            widmo = np.abs(np.fft.rfft(sygnal_bez_dc)) / float(n_fft)
+            czestotliwosci = np.fft.rfftfreq(n_fft, d=1.0 / fs)
+            osie[1].plot(czestotliwosci, widmo, label="Widmo amplitudowe FFT", linewidth=1.3)
+            pasmo_min = float(pasmo_hz[0])
+            pasmo_max = float(pasmo_hz[1])
+            osie[1].axvspan(
+                pasmo_min,
+                pasmo_max,
+                alpha=0.2,
+                label=f"Pasmo oddechu ({pasmo_min:.2f}–{pasmo_max:.2f} Hz)",
+            )
+            osie[1].set_xlim(0.0, min(5.0, fs / 2.0))
+            osie[1].set_title("Widmo częstotliwościowe oddechu (FFT)")
+            osie[1].set_xlabel("Częstotliwość [Hz]")
+            osie[1].set_ylabel("Amplituda")
+            osie[1].legend(loc="upper right")
+            osie[1].grid(True, alpha=0.3)
+        else:
+            osie[1].set_title("Widmo FFT (za mało próbek)")
+            osie[1].grid(True, alpha=0.3)
+    else:
+        osie[0].set_title("Przebieg sygnału pod analizę oddechu (brak danych)")
+        osie[0].grid(True, alpha=0.3)
+        osie[1].set_title("Widmo FFT (brak danych)")
+        osie[1].grid(True, alpha=0.3)
+
+    figura.tight_layout()
+    figura.savefig(str(sciezka), dpi=150)
+    plt.close(figura)
+    return sciezka
 
 
 class WykresNaZywo:
-    """
-    Okno z dwoma wykresami odświeżanymi w czasie rzeczywistym:
-    1. Wariancja + progi obecności i skoku.
-    2. Widmo FFT oddechu.
-    """
+    """Okno podglądu na żywo dla wariancji ruchu oraz sygnału oddechu."""
 
-    def __init__(self, prog_obecnosci, prog_skoku, czestotliwosc_hz=20.0, pasmo_hz=(0.1, 0.6)):
+    def __init__(
+        self,
+        prog_obecnosci: float,
+        prog_skoku: float,
+        czestotliwosc_hz: float = 20.0,
+        pasmo_hz: tuple[float, float] = (0.1, 0.6),
+    ):
         self.prog_obecnosci = float(prog_obecnosci)
         self.prog_skoku = float(prog_skoku)
-        self.czestotliwosc_hz = float(czestotliwosc_hz)
-        self.pasmo_hz = pasmo_hz
+        self.czestotliwosc_hz = float(czestotliwosc_hz) if czestotliwosc_hz > 0.0 else 20.0
+        self.pasmo_hz = (float(pasmo_hz[0]), float(pasmo_hz[1]))
+        self._otwarte = True
 
         plt.ion()
-        self.fig, (self.ax_var, self.ax_fft) = plt.subplots(2, 1, figsize=(10, 7))
-        self.fig.canvas.manager.set_window_title("Dudki-budki — Podgląd CSI na żywo")
+        self.figura, self.osie = plt.subplots(2, 1, figsize=(10, 6))
 
-        # Górny wykres: wariancja
-        (self.linia_var,) = self.ax_var.plot([], [], color="steelblue", linewidth=1.5, label="Wariancja")
-        self.ax_var.axhline(self.prog_obecnosci, color="orange", linestyle="--", label=f"Próg obecności ({self.prog_obecnosci})")
-        self.ax_var.axhline(self.prog_skoku, color="red", linestyle="--", label=f"Próg skoku ({self.prog_skoku})")
-        self.ax_var.set_title("Stan: oczekiwanie na dane...")
-        self.ax_var.set_xlabel("Czas [s]")
-        self.ax_var.set_ylabel("Wariancja")
-        self.ax_var.legend(loc="upper right")
-        self.ax_var.grid(True, alpha=0.3)
+        menedzer_okna = self.figura.canvas.manager
+        if menedzer_okna is not None:
+            menedzer_okna.set_window_title("Podgląd na żywo CSI")
 
-        # Dolny wykres: FFT oddechu
-        (self.linia_fft,) = self.ax_fft.plot([], [], color="navy", linewidth=1.5, label="Widmo FFT")
-        self.ax_fft.axvspan(self.pasmo_hz[0], self.pasmo_hz[1], color="lightgreen", alpha=0.35, label="Pasmo oddechu")
-        self.ax_fft.set_xlim(0.0, 1.5)
-        self.ax_fft.set_title("Widmo FFT — oddech")
-        self.ax_fft.set_xlabel("Częstotliwość [Hz]")
-        self.ax_fft.set_ylabel("Amplituda")
-        self.ax_fft.legend(loc="upper right")
-        self.ax_fft.grid(True, alpha=0.3)
+        self.figura.canvas.mpl_connect("close_event", self._on_close)
+        self.figura.tight_layout()
 
-        plt.tight_layout()
-        plt.show(block=False)
+    def _on_close(self, _event) -> None:
+        self._otwarte = False
 
-    def czy_otwarte(self):
-        return plt.fignum_exists(self.fig.number)
+    def czy_otwarte(self) -> bool:
+        if not self._otwarte:
+            return False
+        if not plt.fignum_exists(self.figura.number):
+            self._otwarte = False
+            return False
+        return True
 
-    def aktualizuj(self, wariancja_1d, sygnal_oddechu_1d, opis_stanu=""):
-        # 1. Aktualizacja wykresu wariancji
-        tab_var = np.asarray(wariancja_1d, dtype=np.float64)
-        if tab_var.size > 0:
-            czas = np.arange(tab_var.size, dtype=np.float64) / self.czestotliwosc_hz
-            self.linia_var.set_data(czas, tab_var)
-            self.ax_var.set_xlim(0.0, max(1.0, float(czas[-1])))
-            gorny_limit = max(self.prog_skoku * 1.2, float(np.max(tab_var)) * 1.15)
-            self.ax_var.set_ylim(0.0, gorny_limit)
+    def aktualizuj(
+        self,
+        wariancja_1d,
+        sygnal_oddechu_1d,
+        opis_stanu: str = "",
+    ) -> None:
+        if not self.czy_otwarte():
+            return
 
-        if opis_stanu != "":
-            self.ax_var.set_title(opis_stanu)
+        wariancja = np.asarray(wariancja_1d, dtype=np.float64).ravel()
+        oddech = np.asarray(sygnal_oddechu_1d, dtype=np.float64).ravel()
 
-        # 2. Aktualizacja wykresu FFT
-        tab_odd = np.asarray(sygnal_oddechu_1d, dtype=np.float64)
-        if tab_odd.size >= 16:
-            n = tab_odd.size
-            wycentrowany = tab_odd - np.mean(tab_odd)
-            okno = np.hanning(n)
-            widmo = np.abs(np.fft.rfft(wycentrowany * okno)) / (n / 2.0)
-            czest = np.fft.rfftfreq(n, d=1.0 / self.czestotliwosc_hz)
+        os_war = _os_czasu_sekundy(len(wariancja), self.czestotliwosc_hz)
+        os_odd = _os_czasu_sekundy(len(oddech), self.czestotliwosc_hz)
 
-            self.linia_fft.set_data(czest, widmo)
-            max_amp = float(np.max(widmo))
-            self.ax_fft.set_ylim(0.0, max(0.5, max_amp * 1.2))
+        os_ruch = self.osie[0]
+        os_oddech = self.osie[1]
 
-        self.fig.canvas.draw()
-        self.fig.canvas.flush_events()
-        plt.pause(0.01)
-
-    def zamknij(self):
-        plt.ioff()
-        plt.close(self.fig)
-
-
-if __name__ == "__main__":
-    # Symulacja działania na żywo (bez płytek) — zobaczysz jak okno żyje
-    wykres = WykresNaZywo(prog_obecnosci=0.5, prog_skoku=5.0, czestotliwosc_hz=20.0)
-
-    bufor_var = []
-    bufor_oddech = []
-
-    for krok in range(200):
-        if not wykres.czy_otwarte():
-            break
-
-        t = krok * 0.05
-        # Sztuczna wariancja z nagłym skokiem w połowie
-        if krok > 80 and krok < 95:
-            nowa_var = 6.5
-            stan = "STAN: SZARPANINA / SKOK"
-        elif krok > 40:
-            nowa_var = 1.2
-            stan = "STAN: OBECNOSC"
+        os_ruch.clear()
+        if wariancja.size > 0:
+            os_ruch.plot(os_war, wariancja, label="Wariancja", linewidth=1.3)
+        os_ruch.axhline(
+            self.prog_obecnosci,
+            linestyle="--",
+            label=f"Obecność ({self.prog_obecnosci:.4g})",
+        )
+        os_ruch.axhline(
+            self.prog_skoku,
+            linestyle=":",
+            label=f"Gwałtowny ruch ({self.prog_skoku:.4g})",
+        )
+        if opis_stanu:
+            os_ruch.set_title(opis_stanu)
         else:
-            nowa_var = 0.1
-            stan = "STAN: PUSTO"
+            os_ruch.set_title("Tor ruchu / obecność")
+        os_ruch.set_xlabel("Czas [s]")
+        os_ruch.set_ylabel("Wariancja")
+        os_ruch.legend(loc="upper right")
+        os_ruch.grid(True, alpha=0.3)
 
-        bufor_var.append(nowa_var)
-        bufor_oddech.append(np.sin(2.0 * np.pi * 0.25 * t))
+        os_oddech.clear()
+        if oddech.size > 0:
+            os_oddech.plot(os_odd, oddech, label="Sygnał oddechu", linewidth=1.2)
+        os_oddech.set_title("Tor oddechu (1D)")
+        os_oddech.set_xlabel("Czas [s]")
+        os_oddech.set_ylabel("Amplituda")
+        os_oddech.legend(loc="upper right")
+        os_oddech.grid(True, alpha=0.3)
 
-        # Odświeżamy wykres co 5 próbek (co 0.25 s), żeby nie zamulić programu
-        if krok % 5 == 0:
-            wykres.aktualizuj(bufor_var[-160:], bufor_oddech[-160:], opis_stanu=stan)
+        self.figura.tight_layout()
+        self.figura.canvas.draw_idle()
+        self.figura.canvas.flush_events()
+        plt.pause(0.001)
 
-        time.sleep(0.02)
-
-    wykres.zamknij()
+    def zamknij(self) -> None:
+        self._otwarte = False
+        if plt.fignum_exists(self.figura.number):
+            plt.close(self.figura)
