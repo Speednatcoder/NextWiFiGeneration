@@ -11,7 +11,7 @@ PLOTS_DIR = BASE_DIR / "plots"
 # --- 2. POŁĄCZENIE I PRÓBKOWANIE (Osoba 1) ---
 SERIAL_PORT = "COM6"          # port szeregowy ESP32 RX (np. COM6 albo /dev/ttyUSB0)
 BAUD_RATE = 115200
-SAMPLE_RATE_HZ = 50.0         # szacowana częstotliwość ramek/s (do przeliczania sekund na próbki)
+SAMPLE_RATE_HZ = 20.0         # szacowana częstotliwość ramek/s (do przeliczania sekund na próbki)
 
 # --- 3. ODSZUMIANIE I CECHY (Osoba 2: DSP, PCA, wariancja) ---
 HAMPEL_WINDOW = 7             # promień okna filtra Hampela (liczba próbek w jedną stronę)
