@@ -1,95 +1,134 @@
-from pathlib import Path
+from collections import deque
+import time
 import numpy as np
 
+from src import config
+from src import csi_reader
+from src import denoise
+from src import detectors
+from src import features
+from src import plots_events
 
-def _parsuj_wiersz_csi(tekst_wiersza: str) -> np.ndarray | None:
-    """
-    Parsuje pojedynczy wiersz z danymi CSI (format CSV lub linia CSI_DATA z ESP32)
-    do jednowymiarowej tablicy float64. Zwraca None, jeśli wiersz nie ma liczb.
-    """
-    oczyszczony = tekst_wiersza.strip()
-    if not oczyszczony:
-        return None
 
-    if oczyszczony.startswith("#"):
-        return None
+def uruchom_na_zywo() -> None:
+    """Uruchamia odbiór CSI z ESP32 oraz okno wykresu na żywo."""
+    czestotliwosc_hz = float(config.SAMPLE_RATE_HZ)
+    dlugosc_bufora = int(round(max(float(config.BREATH_WINDOW_SEC), 10.0) * czestotliwosc_hz))
+    if dlugosc_bufora < 32:
+        dlugosc_bufora = 32
 
-    # Obsługa linii z prefiksem CSI_DATA,... z terminala szeregowego ESP32
-    if "CSI_DATA" in oczyszczony:
-        czesc_po_tagu = oczyszczony.split("CSI_DATA", 1)[1].lstrip(",")
-        pola = czesc_po_tagu.split(",")
+    bufor_ramek: deque[np.ndarray] = deque(maxlen=dlugosc_bufora)
+    oczekiwana_dlugosc = 0
+
+    if config.SAVE_RAW_CSV:
+        sciezka_raw = config.RAW_CSV_PATH
     else:
-        pola = oczyszczony.split(",")
+        sciezka_raw = None
 
-    wartosci = []
-    for pole in pola:
-        fragment = pole.strip()
-        if not fragment:
-            continue
-        try:
-            liczba = float(fragment)
-            wartosci.append(liczba)
-        except ValueError:
-            continue
+    print(f"Otwieram port {config.RX_SERIAL_PORT} ({config.RX_BAUD_RATE} baud)...")
+    port = csi_reader.otworz_port_szeregowy(
+        port=config.RX_SERIAL_PORT,
+        baud_rate=config.RX_BAUD_RATE,
+        timeout_s=config.SERIAL_TIMEOUT_S,
+    )
 
-    if len(wartosci) == 0:
-        return None
+    okno = plots_events.WykresNaZywo(
+        prog_obecnosci=config.PRESENCE_VAR_THRESHOLD,
+        prog_skoku=config.SUDDEN_VAR_THRESHOLD,
+        czestotliwosc_hz=czestotliwosc_hz,
+        pasmo_hz=config.BREATH_BAND_HZ,
+    )
+    okno.aktualizuj([], [], opis_stanu="Czekam na ramki CSI_DATA z ESP32...")
 
-    return np.asarray(wartosci, dtype=np.float64)
+    ostatnie_odswiezenie = 0.0
+    ostatni_wydruk = 0.0
+    licznik_ramek = 0
 
-
-def load_csi_csv(sciezka_csv: str | Path) -> dict[str, np.ndarray]:
-    """
-    Wczytuje macierz CSI z pliku CSV i zwraca słownik {"csi": macierz_2d}.
-    Jeśli wiersze mają różną długość, przycina do wspólnej minimalnej liczby kolumn.
-    """
-    sciezka = Path(sciezka_csv)
-    if not sciezka.exists():
-        return {"csi": np.empty((0, 0), dtype=np.float64)}
-
-    wiersze = []
-    with sciezka.open("r", encoding="utf-8", errors="replace") as plik:
-        for linia in plik:
-            wektor = _parsuj_wiersz_csi(linia)
-            if wektor is not None and wektor.size > 0:
-                wiersze.append(wektor)
-
-    if len(wiersze) == 0:
-        return {"csi": np.empty((0, 0), dtype=np.float64)}
-
-    min_dlugosc = len(wiersze[0])
-    for wektor in wiersze:
-        if len(wektor) < min_dlugosc:
-            min_dlugosc = len(wektor)
-
-    if min_dlugosc <= 0:
-        return {"csi": np.empty((0, 0), dtype=np.float64)}
-
-    macierz = np.empty((len(wiersze), min_dlugosc), dtype=np.float64)
-    for indeks, wektor in enumerate(wiersze):
-        macierz[indeks, :] = wektor[:min_dlugosc]
-
-    return {"csi": macierz}
-
-
-def read_csi_frame(port) -> np.ndarray | None:
-    """
-    Czyta jedną linię z otwartego portu szeregowego (pyserial) i zwraca wektor
-    próbek CSI (np.ndarray float64) albo None, gdy brak poprawnej ramki.
-    """
-    if port is None:
-        return None
+    print("Start! Zamknij okno wykresu lub naciśnij Ctrl+C, aby zakończyć.")
 
     try:
-        surowe_bajty = port.readline()
-    except Exception:
-        return None
+        while okno.czy_otwarte():
+            ramka = csi_reader.read_csi_frame(
+                port=port,
+                docelowy_mac=config.TX_MAC,
+                sciezka_zapisu_raw=sciezka_raw,
+            )
 
-    if not surowe_bajty:
-        return None
+            teraz = time.time()
 
-    tekst = surowe_bajty.decode("utf-8", errors="ignore")
-    if "CSI_DATA" not in tekst:
-        return None
+            if ramka is not None and ramka.size > 0:
+                if oczekiwana_dlugosc == 0:
+                    oczekiwana_dlugosc = int(ramka.size)
 
-    return _parsuj_wiersz_csi(tekst)
+                if int(ramka.size) == oczekiwana_dlugosc:
+                    bufor_ramek.append(ramka)
+                    licznik_ramek += 1
+
+            # Odświeżanie okna co ~0.25 s, żeby wykres nie zacinał odbioru
+            if (teraz - ostatnie_odswiezenie) >= 0.25:
+                ostatnie_odswiezenie = teraz
+
+                if len(bufor_ramek) >= 16:
+                    macierz_csi = np.asarray(list(bufor_ramek), dtype=np.complex128)
+                    odszumione = denoise.denoise_csi(macierz_csi, config)
+                    cechy = features.extract_features(odszumione, config)
+
+                    wariancja = cechy["variance"]
+                    sygnal_oddechu = cechy["primary_signal"]
+
+                    czy_obecny, ost_war = detectors.wykryj_obecnosc(
+                        wariancja,
+                        config.PRESENCE_VAR_THRESHOLD,
+                    )
+                    stan_ruchu, _ = detectors.wykryj_gwaltowny_ruch(
+                        wariancja,
+                        config.SUDDEN_VAR_THRESHOLD,
+                        czestotliwosc_hz=czestotliwosc_hz,
+                        okno_sekundy=config.VARIANCE_WINDOW_SEC,
+                    )
+
+                    if not czy_obecny:
+                        stan_oddechu = "brak (pusto)"
+                        bpm = 0.0
+                    elif stan_ruchu != "spokoj":
+                        stan_oddechu = "ruch (wstrzymano)"
+                        bpm = 0.0
+                    else:
+                        stan_oddechu, _, bpm = detectors.wykryj_oddech(
+                            sygnal_oddechu,
+                            czestotliwosc_hz=czestotliwosc_hz,
+                            okno_sekundy=config.BREATH_WINDOW_SEC,
+                            pasmo_hz=config.BREATH_BAND_HZ,
+                            prog_amplitudy=0.5,
+                        )
+
+                    if czy_obecny:
+                        tekst_obecnosci = "OBECNY"
+                    else:
+                        tekst_obecnosci = "PUSTO"
+
+                    opis = (
+                        f"Stan: {tekst_obecnosci} | Ruch: {stan_ruchu} | "
+                        f"Oddech: {stan_oddechu} ({bpm:.1f} /min) | War: {ost_war:.3f}"
+                    )
+                    okno.aktualizuj(wariancja, sygnal_oddechu, opis_stanu=opis)
+
+                    if (teraz - ostatni_wydruk) >= float(config.PRINT_INTERVAL_S):
+                        ostatni_wydruk = teraz
+                        print(f"[Ramki: {licznik_ramek}] {opis}")
+                else:
+                    okno.aktualizuj(
+                        [],
+                        [],
+                        opis_stanu=f"Zbieram bufor startowy: {len(bufor_ramek)}/16 ramek...",
+                    )
+    except KeyboardInterrupt:
+        print("\nZatrzymano przez użytkownika.")
+    finally:
+        okno.zamknij()
+        port.close()
+        print("Port zamknięty.")
+
+
+if __name__ == "__main__":
+    uruchom_na_zywo()

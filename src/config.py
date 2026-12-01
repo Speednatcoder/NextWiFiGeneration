@@ -21,8 +21,8 @@ PCA_COMPONENTS = 3            # liczba głównych składowych po kompresji PCA
 VARIANCE_WINDOW_SEC = 1.0     # długość okna czasowego [s] do liczenia wariancji
 
 # --- 4. DETEKCJA ZDARZEŃ (Osoba 3: obecność, upadek/szarpanina, oddech) ---
-PRESENCE_VAR_THRESHOLD = 0.5  # próg wariancji: ktoś jest vs. pusto
-SUDDEN_VAR_THRESHOLD = 5.0    # próg nagłego skoku wariancji (upadek / szarpanina)
+PRESENCE_VAR_THRESHOLD = 6.5  # próg wariancji: ktoś jest vs. pusto
+SUDDEN_VAR_THRESHOLD = 11.5    # próg nagłego skoku wariancji (upadek / szarpanina)
 BREATH_WINDOW_SEC = 8.0       # długość bufora [s] pod FFT oddechu (np. 5–10 s)
 BREATH_BAND_HZ = (0.1, 0.6)   # szukane pasmo częstotliwości oddechu [Hz]
 
@@ -50,3 +50,21 @@ TX_MAC = ""
 
 SERIAL_TIMEOUT_S = 1.0
 PRINT_INTERVAL_S = 1.0
+
+CALIBRATION_SCENARIO = "empty"
+CALIBRATION_DURATION_S = 10
+
+CALIBRATION_MIN_PACKETS = 40
+CALIBRATION_MAX_CV = 0.20
+
+AUTO_RECALIBRATION_ENABLED = False
+
+CALIBRATION_DIR = DATA_DIR / "calibrations"
+
+DEFAULT_CALIBRATION_FILE = (
+    CALIBRATION_DIR / "default_calibration.csv"
+)
+
+SESSION_CALIBRATION_FILE = (
+    CALIBRATION_DIR / "session_calibration.csv"
+)

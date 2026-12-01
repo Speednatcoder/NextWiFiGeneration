@@ -1,253 +1,179 @@
-
-import csv
-import math
+from pathlib import Path
 import time
-
+import numpy as np
 import serial
-import config as konfiguracja
+
+import config
 
 
-CSV_HEADER = [
-    "timestamp",
-    "mac",
-    "rssi",
-    "n_subcarriers",
-    "raw_csi",
-]
+def _pobierz_port_szeregowy() -> str:
+    """Zwraca nazwę portu szeregowego z config (z bezpiecznym fallbackiem)."""
+    wartosc = getattr(config, "PORT", None)
+    if wartosc is not None and str(wartosc).strip():
+        return str(wartosc).strip()
+
+    wartosc_rx = getattr(config, "RX_SERIAL_PORT", None)
+    if wartosc_rx is not None and str(wartosc_rx).strip():
+        return str(wartosc_rx).strip()
+
+    return "COM6"
 
 
-def otworz_port():
-    """Otwiera port szeregowy zgodnie z konfiguracją."""
-    return serial.Serial(
-        port=konfiguracja.PORT,
-        baudrate=konfiguracja.BAUD,
-        timeout=konfiguracja.SERIAL_TIMEOUT_S,
-    )
+def _pobierz_baudrate() -> int:
+    """Zwraca prędkość transmisji UART z config (z bezpiecznym fallbackiem)."""
+    wartosc = getattr(config, "BAUD", None)
+    if wartosc is not None:
+        return int(wartosc)
+
+    wartosc_rx = getattr(config, "RX_BAUD_RATE", None)
+    if wartosc_rx is not None:
+        return int(wartosc_rx)
+
+    return 115200
 
 
-def wybierz_podnosne(wartosci, indeksy):
-    """Zwraca wybrane podnośne lub wszystkie."""
-    if indeksy is None:
-        return wartosci
+def _pobierz_aktywne_podnosne() -> list[int] | None:
+    """Zwraca listę indeksów aktywnych podnośnych lub None (wszystkie)."""
+    wartosc = getattr(config, "ACTIVE_SUBCARRIERS", None)
+    if wartosc is None:
+        return None
 
-    return [
-        wartosci[idx]
-        for idx in indeksy
-        if 0 <= idx < len(wartosci)
-    ]
+    indeksy = []
+    for element in wartosc:
+        indeksy.append(int(element))
+    return indeksy
 
 
-def parsuj_linie_csi(linia):
+def _przygotuj_plik_csv(sciezka_csv: str | Path):
+    """Tworzy katalog docelowy, otwiera plik CSV i dopisuje nagłówek, jeśli plik jest nowy."""
+    sciezka = Path(sciezka_csv)
+    sciezka.parent.mkdir(parents=True, exist_ok=True)
+    plik_istnial = sciezka.exists() and sciezka.stat().st_size > 0
+    uchwyt = sciezka.open("a", encoding="utf-8", newline="")
+    if not plik_istnial:
+        uchwyt.write("timestamp_s,raw_csi\n")
+        uchwyt.flush()
+    return uchwyt
+
+
+def parsuj_ramke_csi(linia_tekstu: str) -> np.ndarray | None:
     """
-    Parsuje linię CSI_DATA.
-
-    Zachowuje surowe liczby I/Q.
-    Kolejność par pozostaje zgodna z dotychczasowym kodem:
-    imag, real.
+    Parsuje pojedynczą linię z portu szeregowego (np. zawierającą CSI_DATA)
+    do jednowymiarowej tablicy wartości liczbowych float64.
     """
-    linia = linia.strip()
-
-    if not linia.startswith("CSI_DATA"):
+    oczyszczona = linia_tekstu.strip()
+    if not oczyszczona:
         return None
 
-    pola = linia.split(",")
+    if "CSI_DATA" in oczyszczona:
+        czesc_danych = oczyszczona.split("CSI_DATA", 1)[1].lstrip(",")
+        pola = czesc_danych.split(",")
+    else:
+        pola = oczyszczona.split(",")
 
-    if len(pola) < 4:
+    wartosci = []
+    for pole in pola:
+        fragment = pole.strip()
+        if not fragment:
+            continue
+        try:
+            liczba = float(fragment)
+            wartosci.append(liczba)
+        except ValueError:
+            continue
+
+    if len(wartosci) == 0:
         return None
 
-    mac = pola[2].strip().upper()
-
-    try:
-        rssi = int(pola[3].strip())
-    except ValueError:
-        return None
-
-    # Opcjonalny filtr MAC nadajnika.
-    tx_mac = konfiguracja.TX_MAC.strip().upper()
-
-    if tx_mac and mac != tx_mac:
-        return None
-
-    # Odczyt surowych danych CSI z nawiasów.
-    try:
-        fragment = linia.split("[", 1)[1].split("]", 1)[0]
-        raw_numbers = [int(x) for x in fragment.split()]
-    except (IndexError, ValueError):
-        return None
-
-    # Każda podnośna powinna mieć parę liczb.
-    if len(raw_numbers) < 4 or len(raw_numbers) % 2 != 0:
-        return None
-
-    amplitudes_all = []
-    phases_all = []
-
-    for i in range(0, len(raw_numbers), 2):
-        imag = raw_numbers[i]
-        real = raw_numbers[i + 1]
-
-        amplitude = math.hypot(real, imag)
-        phase = math.atan2(imag, real)
-
-        amplitudes_all.append(amplitude)
-        phases_all.append(phase)
-
-    amplitudes = wybierz_podnosne(
-        amplitudes_all,
-        konfiguracja.ACTIVE_SUBCARRIERS
-    )
-
-    phases = wybierz_podnosne(
-        phases_all,
-        konfiguracja.ACTIVE_SUBCARRIERS
-    )
-
-    if not amplitudes:
-        return None
-
-    return {
-        "timestamp": time.time(),
-        "mac": mac,
-        "rssi": rssi,
-
-        # Liczba wszystkich surowych podnośnych,
-        # a nie liczba podnośnych po filtracji.
-        "n_subcarriers": len(raw_numbers) // 2,
-
-        "amplitudes": amplitudes,
-        "phases": phases,
-        "raw_numbers": raw_numbers,
-    }
+    return np.asarray(wartosci, dtype=np.float64)
 
 
-def odczytaj_ramke_csi(ser):
-    """Czyta port szeregowy do momentu otrzymania poprawnej ramki CSI."""
-    raw_line = ser.readline()
+def filtruj_podnosne(
+    probki_csi: np.ndarray,
+    aktywne_podnosne: list[int] | None,
+) -> np.ndarray:
+    """Wybiera wskazane indeksy podnośnych, jeśli zdefiniowano ich listę."""
+    wektor = np.asarray(probki_csi, dtype=np.float64).ravel()
+    if wektor.size == 0:
+        return wektor
 
-    if not raw_line:
-        return None
+    if aktywne_podnosne is None or len(aktywne_podnosne) == 0:
+        return wektor
 
-    linia = raw_line.decode("utf-8", errors="ignore")
+    wybrane = []
+    for indeks in aktywne_podnosne:
+        if 0 <= indeks < wektor.size:
+            wybrane.append(wektor[indeks])
 
-    return parsuj_linie_csi(linia)
+    if len(wybrane) == 0:
+        return wektor
 
-
-def zapisz_naglowek(writer):
-    writer.writerow(CSV_HEADER)
-
-
-def zapisz_ramke_csv(writer, ramka):
-    """Zapisuje jedną ramkę CSI do CSV."""
-    raw_csi = " ".join(
-        str(x) for x in ramka["raw_numbers"]
-    )
-
-    writer.writerow([
-        f"{ramka['timestamp']:.6f}",
-        ramka["mac"],
-        ramka["rssi"],
-        ramka["n_subcarriers"],
-        raw_csi,
-    ])
+    return np.asarray(wybrane, dtype=np.float64)
 
 
-def uruchom_odbiornik():
-    """Uruchamia odbiór CSI przez UART i zapis danych do CSV."""
-    ser = None
+def odbieraj_ramki_csi(
+    sciezka_zapisu_csv: str | Path | None = None,
+    max_ramek: int | None = None,
+) -> list[np.ndarray]:
+    """
+    Czyta ramki CSI z portu szeregowego ESP32 RX, opcjonalnie dopisuje je do CSV
+    i zwraca listę odebranych wektorów próbek.
+    """
+    port_nazwa = _pobierz_port_szeregowy()
+    baudrate = _pobierz_baudrate()
+    aktywne_podnosne = _pobierz_aktywne_podnosne()
+
     plik_csv = None
+    if sciezka_zapisu_csv is not None:
+        plik_csv = _przygotuj_plik_csv(sciezka_zapisu_csv)
 
-    licznik = 0
-    ostatni_wydruk = 0.0
+    odebrane_ramki: list[np.ndarray] = []
+    czas_startu = time.monotonic()
+
+    print(f"Otwieranie portu {port_nazwa} ({baudrate} baud)...")
+    port = serial.Serial(port_nazwa, baudrate, timeout=1.0)
 
     try:
-        ser = otworz_port()
-
-        print(f"Połączono z ESP32: {konfiguracja.PORT}")
-        print(f"Prędkość transmisji: {konfiguracja.BAUD} Bd")
-
-        if konfiguracja.SAVE_RAW_CSV:
-            sciezka = konfiguracja.RAW_CSV_PATH
-
-            plik_csv = open(
-                sciezka,
-                "a",
-                newline="",
-                encoding="utf-8"
-            )
-
-            writer = csv.writer(plik_csv)
-
-            # Nagłówek tylko dla nowego lub pustego pliku.
-            if plik_csv.tell() == 0:
-                zapisz_naglowek(writer)
-                plik_csv.flush()
-
-            print(f"Zapis CSV: {sciezka}")
-        else:
-            writer = None
-            print("Zapis CSV jest wyłączony.")
-
-        print(
-            "Filtr MAC:",
-            konfiguracja.TX_MAC if konfiguracja.TX_MAC else "BRAK"
-        )
-        print("Odbieranie CSI. Ctrl+C kończy pracę.\n")
-
         while True:
-            ramka = odczytaj_ramke_csi(ser)
+            if max_ramek is not None and len(odebrane_ramki) >= int(max_ramek):
+                break
 
+            try:
+                surowe_bajty = port.readline()
+            except serial.SerialException as blad_portu:
+                print(f"Błąd odczytu z portu szeregowego: {blad_portu}")
+                break
+
+            if not surowe_bajty:
+                continue
+
+            linia = surowe_bajty.decode("utf-8", errors="ignore")
+            ramka = parsuj_ramke_csi(linia)
             if ramka is None:
                 continue
 
-            licznik += 1
+            ramka_filtrowana = filtruj_podnosne(ramka, aktywne_podnosne)
+            odebrane_ramki.append(ramka_filtrowana)
 
-            if writer is not None:
-                zapisz_ramke_csv(writer, ramka)
-
-                # Dane są zabezpieczane na dysku na bieżąco.
+            if plik_csv is not None:
+                znacznik_czasu = time.monotonic() - czas_startu
+                tekst_probek = ";".join(str(float(x)) for x in ramka_filtrowana)
+                plik_csv.write(f"{znacznik_czasu:.4f},{tekst_probek}\n")
                 plik_csv.flush()
 
-            teraz = time.perf_counter()
-
-            if teraz - ostatni_wydruk >= konfiguracja.PRINT_INTERVAL_S:
-                amp = [
-                    round(x, 1)
-                    for x in ramka["amplitudes"][:6]
-                ]
-
-                fazy = [
-                    round(x, 2)
-                    for x in ramka["phases"][:4]
-                ]
-
-                print(
-                    f"#{licznik} | "
-                    f"MAC: {ramka['mac']} | "
-                    f"RSSI: {ramka['rssi']} dBm | "
-                    f"Podnośne: {ramka['n_subcarriers']} | "
-                    f"Amp: {amp} | "
-                    f"Fazy: {fazy}"
-                )
-
-                ostatni_wydruk = teraz
-
     except KeyboardInterrupt:
-        print("\nZatrzymano odbiór CSI.")
-
-    except serial.SerialException as exc:
-        print(f"Błąd portu szeregowego: {exc}")
-
+        print("Zatrzymano odbiór ramek (Ctrl+C).")
     finally:
         if plik_csv is not None:
+            plik_csv.flush()
             plik_csv.close()
-            print("Plik CSV został zamknięty.")
+        if port.is_open:
+            port.close()
+        print("Port szeregowy zamknięty.")
 
-        if ser is not None and ser.is_open:
-            ser.close()
-            print("Port szeregowy został zamknięty.")
-
-        print(f"Liczba odebranych ramek: {licznik}")
+    return odebrane_ramki
 
 
 if __name__ == "__main__":
-    uruchom_odbiornik()
+    domyslny_zapis = getattr(config, "DEFAULT_IDLE_CSV", Path("data/default/idle.csv"))
+    odbieraj_ramki_csi(sciezka_zapisu_csv=domyslny_zapis)
