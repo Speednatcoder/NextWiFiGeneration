@@ -4,10 +4,36 @@ Problemy:
  ? jak zrobić, żeby tego usb nie musiec caly czas naprawiac
 
 ? jak dowieźć niezawodność???
+na ile mozna ufac?
+error gdy hotspot włączony
+przesuniecie pltyki 
 
  Nasz projekt
   - wspomaga inny system
   - najpierw ruch, pozniej upadki, pozniej oddech
 -> analiza
+//kalibracja startowa
+kalibracja mozliwa na zadanie
+i automatycna kalibracja
 -> wykres
--> na DC
+-> na Discord
+
+wiarygodność 
+hotspot
+rekalibracja
+zmienna odleglosc
+
+
+timestamp
+rssi
+noise_floor
+packet_loss
+channel
+
+{
+  "presence": true,
+  "presence_confidence": 0.94,
+  "signal_quality": 0.88,
+  "environment_stability": 0.91
+}
+
