@@ -27,7 +27,7 @@ BREATH_WINDOW_SEC = 8.0       # długość bufora [s] pod FFT oddechu (np. 5–1
 BREATH_BAND_HZ = (0.1, 0.6)   # szukane pasmo częstotliwości oddechu [Hz]
 
 # --- NADAJNIK (TX — ESP32 wysyłające ruch / pakiet CSI) ---
-TX_SERIAL_PORT = "COM3"        # tylko jeśli flashujesz lub podglądasz logi z TX
+TX_SERIAL_PORT = "COM5"        # tylko jeśli flashujesz lub podglądasz logi z TX
 TX_WIFI_SSID = "Dudki_budki"
 TX_WIFI_CHANNEL = 6
 

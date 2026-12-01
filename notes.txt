@@ -1,0 +1,13 @@
+Problemy:
+- udało nam się połaczyć dwie płytki w modelu odbiornik - nadajnik
+ - pojawiały się problemy z łaczeniem po dłuższym czasie nieużytkowania
+ ? jak zrobić, żeby tego usb nie musiec caly czas naprawiac
+
+? jak dowieźć niezawodność???
+
+ Nasz projekt
+  - wspomaga inny system
+  - najpierw ruch, pozniej upadki, pozniej oddech
+-> analiza
+-> wykres
+-> na DC
