@@ -1,5 +1,4 @@
 from pathlib import Path
-<<<<<<< HEAD
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -270,120 +269,70 @@ def plot_variance_and_primary(
             label="variance (okno kroczące)",
             linewidth=1.4,
         )
-        osie
-=======
-import numpy as np
-import matplotlib.pyplot as plt
+        osie[0].set_title(f"Zmienność sygnału w oknie {cfg.VARIANCE_WINDOW_SEC} s")
+    else:
+        osie[0].set_title(f"Zmienność sygnału w oknie {cfg.VARIANCE_WINDOW_SEC} s (brak danych)")
+
+    osie[0].axhline(
+        float(cfg.PRESENCE_VAR_THRESHOLD),
+        linestyle="--",
+        label=f"PRESENCE_VAR_THRESHOLD ({cfg.PRESENCE_VAR_THRESHOLD})",
+    )
+    osie[0].axhline(
+        float(cfg.SUDDEN_VAR_THRESHOLD),
+        linestyle=":",
+        label=f"SUDDEN_VAR_THRESHOLD ({cfg.SUDDEN_VAR_THRESHOLD})",
+    )
+    osie[0].set_xlabel("Czas [s]")
+    osie[0].set_ylabel("Wariancja")
+    osie[0].legend(loc="upper right")
+    osie[0].grid(True, alpha=0.3)
+
+    if sygnal_glowny.size > 0:
+        osie[1].plot(
+            os_czasu_oddechu_s,
+            sygnal_glowny,
+            label="primary_signal (1D, bez HPF)",
+            linewidth=1.2,
+        )
+        osie[1].set_title("Główny sygnał 1D pod analizę oddechu (chronologicznie)")
+        osie[1].legend(loc="upper right")
+    else:
+        osie[1].set_title("Główny sygnał 1D pod analizę oddechu (brak danych)")
+
+    osie[1].set_xlabel("Czas [s]")
+    osie[1].set_ylabel("Wartość")
+    osie[1].grid(True, alpha=0.3)
+
+    figura.tight_layout()
+    figura.savefig(sciezka_wyjsciowa, dpi=150)
+    plt.close(figura)
+    return sciezka_wyjsciowa
 
 
-def rysuj_wariancje_i_progi(
-    wariancja_1d,
-    prog_obecnosci,
-    prog_skoku,
-    sciezka_wyjsciowa,
-    czestotliwosc_hz=20.0,
-):
-    """
-    Rysuje przebieg wariancji w czasie razem z progami obecności i skoku (upadek/szarpanina).
-    """
-    tablica = np.asarray(wariancja_1d, dtype=np.float64)
-    if tablica.size == 0:
-        print("Brak danych wariancji do narysowania.")
-        return
-
-    czas = np.arange(tablica.size, dtype=np.float64) / float(czestotliwosc_hz)
-
-    sciezka = Path(sciezka_wyjsciowa)
-    sciezka.parent.mkdir(parents=True, exist_ok=True)
-
-    plt.figure(figsize=(10, 4))
-    plt.plot(czas, tablica, label="Wariancja sygnału", color="steelblue", linewidth=1.5)
-    plt.axhline(prog_obecnosci, color="orange", linestyle="--", label=f"Próg obecności ({prog_obecnosci})")
-    plt.axhline(prog_skoku, color="red", linestyle="--", label=f"Próg skoku / upadku ({prog_skoku})")
-
-    # Zaznaczenie punktów przekraczających próg gwałtownego ruchu
-    czas_alarmow = []
-    wartosci_alarmow = []
-    for i in range(tablica.size):
-        if tablica[i] >= prog_skoku:
-            czas_alarmow.append(czas[i])
-            wartosci_alarmow.append(tablica[i])
-
-    if len(czas_alarmow) > 0:
-        plt.scatter(czas_alarmow, wartosci_alarmow, color="red", zorder=5, label="Przekroczenie progu skoku")
-
-    plt.title("Wariancja sygnału CSI i wykryte zdarzenia")
-    plt.xlabel("Czas [s]")
-    plt.ylabel("Wariancja")
-    plt.legend()
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.savefig(sciezka)
-    plt.close()
-
-
-def rysuj_widmo_oddechu(
-    sygnal_1d,
-    sciezka_wyjsciowa,
-    czestotliwosc_hz=20.0,
-    pasmo_hz=(0.1, 0.6),
-):
-    """
-    Liczy FFT sygnału i rysuje widmo z zaznaczonym pasmem oddechu (0.1 - 0.6 Hz).
-    """
-    tablica = np.asarray(sygnal_1d, dtype=np.float64)
-    if tablica.size < 16:
-        print("Za mało próbek do narysowania widma FFT.")
-        return
-
-    n = tablica.size
-    wycentrowany = tablica - np.mean(tablica)
-    okno = np.hanning(n)
-
-    widmo = np.abs(np.fft.rfft(wycentrowany * okno)) / (n / 2.0)
-    czestotliwosci = np.fft.rfftfreq(n, d=1.0 / float(czestotliwosc_hz))
-
-    sciezka = Path(sciezka_wyjsciowa)
-    sciezka.parent.mkdir(parents=True, exist_ok=True)
-
-    plt.figure(figsize=(10, 4))
-    plt.plot(czestotliwosci, widmo, color="navy", linewidth=1.5, label="Widmo FFT")
-    plt.axvspan(pasmo_hz[0], pasmo_hz[1], color="lightgreen", alpha=0.35, label=f"Pasmo oddechu {pasmo_hz[0]}-{pasmo_hz[1]} Hz")
-
-    plt.xlim(0.0, 1.5)
-    plt.title("Widmo częstotliwościowe (FFT) — detekcja oddechu")
-    plt.xlabel("Częstotliwość [Hz]")
-    plt.ylabel("Amplituda")
-    plt.legend()
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.savefig(sciezka)
-    plt.close()
-
-
-if __name__ == "__main__":
-    # 1. Sztuczny test wariancji (spokój -> obecność -> upadek -> szarpanina)
-    test_wariancja = np.array([
-        0.05, 0.08, 0.06, 0.10, 0.70, 0.90, 0.85, 1.10,
-        0.95, 6.80, 1.20, 0.80, 5.50, 6.20, 7.10, 5.90, 6.40, 1.00
-    ])
-    rysuj_wariancje_i_progi(
-        test_wariancja,
-        prog_obecnosci=0.5,
-        prog_skoku=5.0,
-        sciezka_wyjsciowa="plots/test_wariancja.png",
-        czestotliwosc_hz=20.0,
+def plot_all_dsp(
+    denoised: dict,
+    features: dict,
+    cfg,
+    subcarrier_idx: int = 0,
+) -> dict[str, Path]:
+    """Generuje komplet wykresów diagnostycznych DSP do `cfg.PLOTS_DIR`."""
+    sciezka_odszumiania = plot_denoise_comparison(
+        denoised=denoised,
+        cfg=cfg,
+        subcarrier_idx=subcarrier_idx,
+    )
+    sciezka_pca = plot_pca_components(
+        features=features,
+        cfg=cfg,
+    )
+    sciezka_wariancji = plot_variance_and_primary(
+        features=features,
+        cfg=cfg,
     )
 
-    # 2. Sztuczny test oddechu (8 s przy 20 Hz, sinusoida 0.25 Hz = 15 oddechów/min)
-    czas = np.arange(0, 8.0, 0.05)
-    test_oddech = np.sin(2.0 * np.pi * 0.25 * czas)
-    rysuj_widmo_oddechu(
-        test_oddech,
-        sciezka_wyjsciowa="plots/test_oddech_fft.png",
-        czestotliwosc_hz=20.0,
-        pasmo_hz=(0.1, 0.6),
-    )
-
-    print("Zapisano wykresy testowe w folderze plots/")
->>>>>>> fa208e1e9225089d3eee0aed0850d69061947df0
+    return {
+        "denoise_comparison": sciezka_odszumiania,
+        "pca_components": sciezka_pca,
+        "variance_and_primary": sciezka_wariancji,
+    }
