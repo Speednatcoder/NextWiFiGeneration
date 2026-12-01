@@ -38,3 +38,15 @@ RX_WIFI_CHANNEL = 6            # ten sam kanał co TX, żeby w ogóle łapać ra
 
 # --- GEOMETRIA I KALIBRACJA STANOWISKA ---
 TX_RX_DISTANCE_M = 2.0         # stała odległość między TX a RX [m] (do notatek / CSV / kalibracji)
+
+
+# --- ZAPIS SUROWYCH DANYCH CSI ---
+SAVE_RAW_CSV = True
+
+RAW_CSV_PATH = DATA_DIR / "sessions" / "raw_csi.csv"
+
+# Pusty tekst = odbieraj wszystkie nadajniki.
+TX_MAC = ""
+
+SERIAL_TIMEOUT_S = 1.0
+PRINT_INTERVAL_S = 1.0
