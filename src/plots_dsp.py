@@ -67,9 +67,9 @@ def plot_denoise_comparison(
 ) -> Path:
     """
     Rysuje porównanie sygnału przed i po odszumianiu dla wybranej podnośnej:
-      1. Różnica fazy sąsiadów: przed vs. po filtrze Hampela (`phase_diff` vs `phase_diff_clean`).
-      2. Tor ruchu (`motion_signal` po HPF) vs. tor oddechu (`breath_signal` bez HPF).
-      3. Amplituda: przed vs. po filtrze Hampela (`amplitude_raw` vs `amplitude_clean`).
+    1. Różnica fazy sąsiadów: przed vs. po filtrze Hampela (`phase_diff` vs `phase_diff_clean`).
+    2. Tor ruchu (`motion_signal` po HPF) vs. tor oddechu (`breath_signal` bez HPF).
+    3. Amplituda: przed vs. po filtrze Hampela (`amplitude_raw` vs `amplitude_clean`).
     """
     katalog_wyjsciowy = _ensure_dir(cfg.PLOTS_DIR)
     sciezka_wyjsciowa = katalog_wyjsciowy / filename
@@ -172,7 +172,7 @@ def plot_denoise_comparison(
     osie[2].grid(True, alpha=0.3)
 
     figura.tight_layout()
-    figura.savefig(sciezka_wyjsciowa, dpi=150)
+    figura.savefig(str(sciezka_wyjsciowa), dpi=150)
     plt.close(figura)
     return sciezka_wyjsciowa
 
@@ -235,7 +235,7 @@ def plot_pca_components(
         osie[1].grid(True, alpha=0.3)
 
     figura.tight_layout()
-    figura.savefig(sciezka_wyjsciowa, dpi=150)
+    figura.savefig(str(sciezka_wyjsciowa), dpi=150)
     plt.close(figura)
     return sciezka_wyjsciowa
 
@@ -305,7 +305,7 @@ def plot_variance_and_primary(
     osie[1].grid(True, alpha=0.3)
 
     figura.tight_layout()
-    figura.savefig(sciezka_wyjsciowa, dpi=150)
+    figura.savefig(str(sciezka_wyjsciowa), dpi=150)
     plt.close(figura)
     return sciezka_wyjsciowa
 
@@ -336,4 +336,3 @@ def plot_all_dsp(
         "pca_components": sciezka_pca,
         "variance_and_primary": sciezka_wariancji,
     }
-    
