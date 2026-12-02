@@ -16,7 +16,7 @@ Celem projektu jest pokazanie, w jaki sposób istniejąca infrastruktura WiFi mo
 ## 🧩 Użyte technologie
 - **Python** - główny język i jego standardowe biblioteki 
 - **ESP32-CSI-Tool** - ramework do zbierania danych CSI z modułów ESP32
-- 
+  
 **Biblioteki zewnętrzne**
 - NumPy – przetwarzanie i analiza danych numerycznych
 - Matplotlib – wizualizacja danych i generowanie wykresów
