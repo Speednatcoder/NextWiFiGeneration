@@ -113,8 +113,8 @@ def uruchom_na_zywo() -> None:
         sciezka_raw = None
 
     timeout_odczytu = float(config.SERIAL_TIMEOUT_S)
-    if timeout_odczytu > 1.0:
-        timeout_odczytu = 1.0
+    if timeout_odczytu > 0.5:
+        timeout_odczytu = 0.5
 
     print(f"Otwieram port {config.RX_SERIAL_PORT} ({config.RX_BAUD_RATE} baud), TX_MAC='{config.TX_MAC}'...")
     port = csi_reader.otworz_port_szeregowy(

@@ -21,9 +21,9 @@ PCA_COMPONENTS = 3            # liczba głównych składowych po kompresji PCA
 VARIANCE_WINDOW_SEC = 1.0     # długość okna czasowego [s] do liczenia wariancji
 
 # --- 4. DETEKCJA ZDARZEŃ (Osoba 3: obecność, upadek/szarpanina, oddech) ---
-PRESENCE_VAR_THRESHOLD = 6.5  # próg wariancji: ktoś jest vs. pusto
-SUDDEN_VAR_THRESHOLD = 11.5    # próg nagłego skoku wariancji (upadek / szarpanina)
-BREATH_WINDOW_SEC = 8.0       # długość bufora [s] pod FFT oddechu (np. 5–10 s)
+PRESENCE_VAR_THRESHOLD = 10.0  # próg wariancji: ktoś jest vs. pusto
+SUDDEN_VAR_THRESHOLD = 15.0    # próg nagłego skoku wariancji (upadek / szarpanina)
+BREATH_WINDOW_SEC = 10.0       # długość bufora [s] pod FFT oddechu (np. 5–10 s)
 BREATH_BAND_HZ = (0.1, 0.6)   # szukane pasmo częstotliwości oddechu [Hz]
 
 # --- NADAJNIK (TX — ESP32 wysyłające ruch / pakiet CSI) ---
