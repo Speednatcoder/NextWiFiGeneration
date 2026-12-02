@@ -10,6 +10,49 @@ from src import features
 from src import plots_events
 
 
+def _zbuduj_macierz_z_bufora(bufor: deque[np.ndarray]) -> np.ndarray:
+    """
+    Wybiera najczęstszą długość ramek w buforze i składa z nich macierz 2D complex128.
+    Pojedyncze ucięte ramki z UART są automatycznie pomijane.
+    """
+    lista_ramek = list(bufor)
+    if len(lista_ramek) == 0:
+        return np.empty((0, 0), dtype=np.complex128)
+
+    licznik_dlugosci: dict[int, int] = {}
+    for ramka in lista_ramek:
+        dlugosc = int(ramka.size)
+        if dlugosc <= 0:
+            continue
+        if dlugosc in licznik_dlugosci:
+            licznik_dlugosci[dlugosc] += 1
+        else:
+            licznik_dlugosci[dlugosc] = 1
+
+    if len(licznik_dlugosci) == 0:
+        return np.empty((0, 0), dtype=np.complex128)
+
+    najczestsza_dlugosc = 0
+    maks_wystapien = 0
+    for dlugosc, liczba in licznik_dlugosci.items():
+        if liczba > maks_wystapien:
+            maks_wystapien = liczba
+            najczestsza_dlugosc = dlugosc
+        elif liczba == maks_wystapien and dlugosc > najczestsza_dlugosc:
+            najczestsza_dlugosc = dlugosc
+
+    pasujace_ramki: list[np.ndarray] = []
+    for ramka in lista_ramek:
+        if int(ramka.size) == najczestsza_dlugosc:
+            pasujace_ramki.append(ramka)
+
+    macierz = np.empty((len(pasujace_ramki), najczestsza_dlugosc), dtype=np.complex128)
+    for indeks, ramka in enumerate(pasujace_ramki):
+        macierz[indeks, :] = ramka
+
+    return macierz
+
+
 def uruchom_na_zywo() -> None:
     """Uruchamia odbiór CSI z ESP32 oraz okno wykresu na żywo."""
     czestotliwosc_hz = float(config.SAMPLE_RATE_HZ)
@@ -18,19 +61,29 @@ def uruchom_na_zywo() -> None:
         dlugosc_bufora = 32
 
     bufor_ramek: deque[np.ndarray] = deque(maxlen=dlugosc_bufora)
-    oczekiwana_dlugosc = 0
 
     if config.SAVE_RAW_CSV:
         sciezka_raw = config.RAW_CSV_PATH
     else:
         sciezka_raw = None
 
-    print(f"Otwieram port {config.RX_SERIAL_PORT} ({config.RX_BAUD_RATE} baud)...")
+    timeout_odczytu = float(config.SERIAL_TIMEOUT_S)
+    if timeout_odczytu > 0.1:
+        timeout_odczytu = 0.1
+
+    print(f"Otwieram port {config.RX_SERIAL_PORT} ({config.RX_BAUD_RATE} baud), TX_MAC='{config.TX_MAC}'...")
     port = csi_reader.otworz_port_szeregowy(
         port=config.RX_SERIAL_PORT,
         baud_rate=config.RX_BAUD_RATE,
-        timeout_s=config.SERIAL_TIMEOUT_S,
+        timeout_s=timeout_odczytu,
     )
+
+    # Czyszczenie śmieci z bufora UART i pominięcie pierwszej potencjalnie uciętej linii
+    try:
+        port.reset_input_buffer()
+        port.readline()
+    except Exception:
+        pass
 
     okno = plots_events.WykresNaZywo(
         prog_obecnosci=config.PRESENCE_VAR_THRESHOLD,
@@ -57,19 +110,15 @@ def uruchom_na_zywo() -> None:
             teraz = time.time()
 
             if ramka is not None and ramka.size > 0:
-                if oczekiwana_dlugosc == 0:
-                    oczekiwana_dlugosc = int(ramka.size)
-
-                if int(ramka.size) == oczekiwana_dlugosc:
-                    bufor_ramek.append(ramka)
-                    licznik_ramek += 1
+                bufor_ramek.append(ramka)
+                licznik_ramek += 1
 
             # Odświeżanie okna co ~0.25 s, żeby wykres nie zacinał odbioru
             if (teraz - ostatnie_odswiezenie) >= 0.25:
                 ostatnie_odswiezenie = teraz
+                macierz_csi = _zbuduj_macierz_z_bufora(bufor_ramek)
 
-                if len(bufor_ramek) >= 16:
-                    macierz_csi = np.asarray(list(bufor_ramek), dtype=np.complex128)
+                if macierz_csi.shape[0] >= 16:
                     odszumione = denoise.denoise_csi(macierz_csi, config)
                     cechy = features.extract_features(odszumione, config)
 
@@ -115,13 +164,20 @@ def uruchom_na_zywo() -> None:
 
                     if (teraz - ostatni_wydruk) >= float(config.PRINT_INTERVAL_S):
                         ostatni_wydruk = teraz
-                        print(f"[Ramki: {licznik_ramek}] {opis}")
+                        print(f"[Ramki: {licznik_ramek} | Podnośne: {macierz_csi.shape[1]}] {opis}")
                 else:
+                    liczba_spojnych = int(macierz_csi.shape[0])
                     okno.aktualizuj(
                         [],
                         [],
-                        opis_stanu=f"Zbieram bufor startowy: {len(bufor_ramek)}/16 ramek...",
+                        opis_stanu=f"Zbieram bufor startowy: {liczba_spojnych}/16 ramek...",
                     )
+                    if (teraz - ostatni_wydruk) >= float(config.PRINT_INTERVAL_S):
+                        ostatni_wydruk = teraz
+                        print(
+                            f"[Oczekiwanie] Spójne ramki: {liczba_spojnych}/16 | "
+                            f"Odebrano łącznie: {licznik_ramek}"
+                        )
     except KeyboardInterrupt:
         print("\nZatrzymano przez użytkownika.")
     finally:
