@@ -1,0 +1,48 @@
+timestamp,obecny,ruch,oddech,bpm,wariancja
+2026-12-02 03:43:40.415,1,spokoj,brak_oddechu,0.0,8.4684
+2026-12-02 03:43:42.913,1,upadek,ruch (wstrzymano),0.0,11.7899
+2026-12-02 03:43:43.318,1,spokoj,brak_oddechu,0.0,9.7386
+2026-12-02 03:43:48.557,1,spokoj,oddech_ok,35.29,7.843
+2026-12-02 03:43:49.449,0,spokoj,brak (pusto),0.0,5.3419
+2026-12-02 03:43:49.918,1,spokoj,brak_oddechu,0.0,7.8843
+2026-12-02 03:49:01.719,1,upadek,ruch (wstrzymano),0.0,11.8635
+2026-12-02 03:49:02.101,1,spokoj,brak_oddechu,0.0,10.0964
+2026-12-02 03:49:02.451,1,upadek,ruch (wstrzymano),0.0,13.102
+2026-12-02 03:49:03.514,1,szarpanina,ruch (wstrzymano),0.0,12.6581
+2026-12-02 03:49:04.255,1,upadek,ruch (wstrzymano),0.0,11.7404
+2026-12-02 03:49:04.630,1,szarpanina,ruch (wstrzymano),0.0,15.5093
+2026-12-02 03:49:06.204,1,spokoj,brak_oddechu,0.0,10.5703
+2026-12-02 03:49:06.603,1,szarpanina,ruch (wstrzymano),0.0,11.8767
+2026-12-02 03:49:07.919,1,spokoj,brak_oddechu,0.0,8.8808
+2026-12-02 03:49:08.339,1,szarpanina,ruch (wstrzymano),0.0,10.2897
+2026-12-02 03:49:33.602,1,spokoj,brak_oddechu,0.0,10.1
+2026-12-02 03:49:35.454,1,spokoj,oddech_ok,13.79,10.2308
+2026-12-02 03:49:36.055,1,szarpanina,ruch (wstrzymano),0.0,11.6053
+2026-12-02 03:58:14.071,1,upadek,ruch (wstrzymano),0.0,11.8866
+2026-12-02 03:58:14.441,1,spokoj,brak_oddechu,0.0,11.4689
+2026-12-02 03:58:14.794,1,upadek,ruch (wstrzymano),0.0,13.6083
+2026-12-02 03:58:15.522,1,szarpanina,ruch (wstrzymano),0.0,12.377
+2026-12-02 03:58:15.907,1,spokoj,brak_oddechu,0.0,10.426
+2026-12-02 03:58:16.672,1,szarpanina,ruch (wstrzymano),0.0,10.3096
+2026-12-02 03:58:17.076,1,spokoj,brak_oddechu,0.0,10.1592
+2026-12-02 03:58:22.901,1,spokoj,oddech_ok,29.27,9.4934
+2026-12-02 03:58:24.665,1,upadek,ruch (wstrzymano),0.0,11.8476
+2026-12-02 03:58:27.792,1,spokoj,brak_oddechu,0.0,11.2923
+2026-12-02 03:58:28.316,1,szarpanina,ruch (wstrzymano),0.0,12.7267
+2026-12-02 03:58:57.890,1,spokoj,brak_oddechu,0.0,8.813
+2026-12-02 04:04:59.264,0,spokoj,brak (pusto),0.0,6.0395
+2026-12-02 04:04:59.627,1,spokoj,brak_oddechu,0.0,6.9826
+2026-12-02 04:05:07.389,1,spokoj,oddech_ok,32.43,8.0069
+2026-12-02 04:05:08.249,1,spokoj,brak_oddechu,0.0,7.5927
+2026-12-02 04:05:10.058,1,spokoj,oddech_ok,27.91,6.7346
+2026-12-02 04:08:47.401,0,spokoj,brak (pusto),0.0,6.0492
+2026-12-02 04:08:50.750,1,spokoj,brak_oddechu,0.0,7.395
+2026-12-02 04:09:04.128,1,upadek,ruch (wstrzymano),0.0,12.741
+2026-12-02 04:09:06.690,1,spokoj,brak_oddechu,0.0,11.1175
+2026-12-02 04:09:16.974,1,upadek,ruch (wstrzymano),0.0,12.6097
+2026-12-02 04:09:18.434,1,szarpanina,ruch (wstrzymano),0.0,13.4502
+2026-12-02 04:33:27.996,1,spokoj,brak_oddechu,0.0,10.5223
+2026-12-02 04:33:28.359,1,upadek,ruch (wstrzymano),0.0,11.7491
+2026-12-02 04:33:31.368,1,szarpanina,ruch (wstrzymano),0.0,12.7476
+2026-12-02 04:34:14.658,1,upadek,ruch (wstrzymano),0.0,12.0857
+2026-12-02 04:34:16.074,1,szarpanina,ruch (wstrzymano),0.0,14.1715

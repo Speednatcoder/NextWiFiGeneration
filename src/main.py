@@ -1,4 +1,7 @@
 from collections import deque
+import csv
+from datetime import datetime
+from pathlib import Path
 import time
 import numpy as np
 
@@ -8,6 +11,48 @@ from src import denoise
 from src import detectors
 from src import features
 from src import plots_events
+
+EVENTS_CSV_PATH = Path("events.csv")
+
+
+def zapisz_zdarzenie_csv(
+    czy_obecny: bool,
+    stan_ruchu: str,
+    stan_oddechu: str,
+    bpm: float,
+    ost_war: float,
+    poprzedni_stan: str,
+    sciezka_csv: Path = EVENTS_CSV_PATH,
+) -> str:
+    aktualny_stan = f"{czy_obecny}|{stan_ruchu}|{stan_oddechu}"
+    if aktualny_stan == poprzedni_stan:
+        return poprzedni_stan
+
+    nowy_plik = not sciezka_csv.exists()
+    sciezka_csv.parent.mkdir(parents=True, exist_ok=True)
+
+    with sciezka_csv.open("a", newline="", encoding="utf-8") as plik:
+        writer = csv.writer(plik)
+        if nowy_plik:
+            writer.writerow([
+                "timestamp",
+                "obecny",
+                "ruch",
+                "oddech",
+                "bpm",
+                "wariancja",
+            ])
+        writer.writerow([
+            datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3],
+            int(czy_obecny),
+            stan_ruchu,
+            stan_oddechu,
+            round(float(bpm), 2),
+            round(float(ost_war), 4),
+        ])
+
+    print(f"[CSV] Nowy stan: {aktualny_stan} (var={ost_war:.3f}, bpm={bpm:.1f})")
+    return aktualny_stan
 
 
 def _zbuduj_macierz_z_bufora(bufor: deque[np.ndarray]) -> np.ndarray:
@@ -68,8 +113,8 @@ def uruchom_na_zywo() -> None:
         sciezka_raw = None
 
     timeout_odczytu = float(config.SERIAL_TIMEOUT_S)
-    if timeout_odczytu > 0.1:
-        timeout_odczytu = 0.1
+    if timeout_odczytu > 1.0:
+        timeout_odczytu = 1.0
 
     print(f"Otwieram port {config.RX_SERIAL_PORT} ({config.RX_BAUD_RATE} baud), TX_MAC='{config.TX_MAC}'...")
     port = csi_reader.otworz_port_szeregowy(
@@ -96,6 +141,7 @@ def uruchom_na_zywo() -> None:
     ostatnie_odswiezenie = 0.0
     ostatni_wydruk = 0.0
     licznik_ramek = 0
+    poprzedni_stan = ""
 
     print("Start! Zamknij okno wykresu lub naciśnij Ctrl+C, aby zakończyć.")
 
@@ -150,6 +196,15 @@ def uruchom_na_zywo() -> None:
                             pasmo_hz=config.BREATH_BAND_HZ,
                             prog_amplitudy=0.5,
                         )
+
+                    poprzedni_stan = zapisz_zdarzenie_csv(
+                        czy_obecny=czy_obecny,
+                        stan_ruchu=stan_ruchu,
+                        stan_oddechu=stan_oddechu,
+                        bpm=bpm,
+                        ost_war=ost_war,
+                        poprzedni_stan=poprzedni_stan,
+                    )
 
                     if czy_obecny:
                         tekst_obecnosci = "OBECNY"
