@@ -60,12 +60,12 @@ def parsuj_linie_csi(linia: str, docelowy_mac: str = "") -> np.ndarray | None:
         wnetrze = oczyszczona[poczatek_nawiasu + 1 : koniec_nawiasu]
         return _parsuj_tablice_iq(wnetrze)
 
-    # Przypadek 2: zwykły wiersz CSV z liczbami
+    # Ucięta linia CSI_DATA bez pełnej pary [...] nie może wpadać do zwykłego CSV
     if "CSI_DATA" in oczyszczona:
-        czesc_po_tagu = oczyszczona.split("CSI_DATA", 1)[1].lstrip(",")
-        pola = czesc_po_tagu.split(",")
-    else:
-        pola = oczyszczona.split(",")
+        return None
+
+    # Przypadek 2: zwykły wiersz CSV z liczbami
+    pola = oczyszczona.split(",")
 
     wartosci = []
     for pole in pola:
@@ -125,16 +125,19 @@ def otworz_port_szeregowy(
     baud_rate: int = 115200,
     timeout_s: float = 1.0,
 ):
-    """Otwiera port szeregowy ESP32 przez pyserial."""
+    """Otwiera port szeregowy ESP32 bez wymuszania resetu przez DTR/RTS."""
     if serial is None:
         raise ImportError(
             "Brak biblioteki pyserial. Zainstaluj ją poleceniem: pip install pyserial"
         )
-    return serial.Serial(
-        port=port,
-        baudrate=int(baud_rate),
-        timeout=float(timeout_s),
-    )
+    polaczenie = serial.Serial()
+    polaczenie.port = port
+    polaczenie.baudrate = int(baud_rate)
+    polaczenie.timeout = float(timeout_s)
+    polaczenie.dtr = False
+    polaczenie.rts = False
+    polaczenie.open()
+    return polaczenie
 
 
 def read_csi_frame(
@@ -144,14 +147,15 @@ def read_csi_frame(
 ) -> np.ndarray | None:
     """
     Odczytuje jedną ramkę CSI_DATA z otwartego portu szeregowego.
-    Opcjonalnie dopisuje surową linię do pliku CSV (sciezka_zapisu_raw).
+    Opcjonalnie dopisuje poprawną ramkę do pliku CSV (sciezka_zapisu_raw).
     """
     if port is None:
         return None
 
     try:
         surowe_bajty = port.readline()
-    except Exception:
+    except Exception as exc:
+        print(f"[Błąd odczytu portu szeregowego]: {exc}")
         return None
 
     if not surowe_bajty:
@@ -161,10 +165,17 @@ def read_csi_frame(
     if "CSI_DATA" not in tekst:
         return None
 
-    if sciezka_zapisu_raw is not None:
-        sciezka = Path(sciezka_zapisu_raw)
-        sciezka.parent.mkdir(parents=True, exist_ok=True)
-        with sciezka.open("a", encoding="utf-8") as plik:
-            plik.write(tekst + "\n")
+    wektor_csi = parsuj_linie_csi(tekst, docelowy_mac=docelowy_mac)
+    if wektor_csi is None or wektor_csi.size == 0:
+        return None
 
-    return parsuj_linie_csi(tekst, docelowy_mac=docelowy_mac)
+    if sciezka_zapisu_raw is not None:
+        try:
+            sciezka = Path(sciezka_zapisu_raw)
+            sciezka.parent.mkdir(parents=True, exist_ok=True)
+            with sciezka.open("a", encoding="utf-8") as plik:
+                plik.write(tekst + "\n")
+        except Exception as exc:
+            print(f"[Ostrzeżenie zapisu CSV]: {exc}")
+
+    return wektor_csi

@@ -46,7 +46,7 @@ SAVE_RAW_CSV = True
 RAW_CSV_PATH = DATA_DIR / "sessions" / "raw_csi.csv"
 
 # Pusty tekst = odbieraj wszystkie nadajniki.
-TX_MAC = "20:50:0d:8b:f9:34"
+TX_MAC = ""
 
 SERIAL_TIMEOUT_S = 1.0
 PRINT_INTERVAL_S = 1.0
