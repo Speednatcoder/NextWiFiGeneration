@@ -16,6 +16,10 @@ Celem projektu jest pokazanie, w jaki sposób istniejąca infrastruktura WiFi mo
 ## 🧩 Użyte technologie
 - **Python** - główny język i jego standardowe biblioteki 
 - **ESP32-CSI-Tool** - biblioteka na ktorej opiera sie caly nasz projekt, dostarcza
+**Biblioteki zewnętrzne**
+NumPy – przetwarzanie i analiza danych numerycznych
+Matplotlib – wizualizacja danych i generowanie wykresów
+PySerial – komunikacja pomiędzy komputerem a modułem ESP32 przez port szeregowy
 
 Wszystkie na licencjach ogólnodostępnych  kategorii zielonej. 
 ## 🤖 Wykorzystanie sztucznej inteligencji w projekcie
