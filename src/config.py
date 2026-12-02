@@ -22,11 +22,11 @@ VARIANCE_WINDOW_SEC = 1.0     # długość okna czasowego [s] do liczenia warian
 
 # --- 4. DETEKCJA ZDARZEŃ (Osoba 3: obecność, upadek/szarpanina, oddech) ---
 PRESENCE_VAR_THRESHOLD = 10.0 # próg wariancji: ktoś jest vs. pusto
-SUDDEN_VAR_THRESHOLD = 15.0   # próg nagłego skoku wariancji (upadek / szarpanina)
-BREATH_WINDOW_SEC = 10.0      # długość bufora [s] pod FFT i autokorelację oddechu
-BREATH_BAND_HZ = (0.1, 0.6)   # szukane pasmo częstotliwości oddechu [Hz]
-BREATH_AMP_THRESHOLD = 0.15   # minimalna amplituda piku FFT w paśmie oddechu
-BREATH_REPEAT_THRESHOLD = 0.25  # minimalny współczynnik powtarzalności cyklu (autokorelacja)
+SUDDEN_VAR_THRESHOLD = 15.5   # próg nagłego skoku wariancji (upadek / szarpanina)
+BREATH_WINDOW_SEC = 13.0      # długość bufora [s] pod FFT i autokorelację oddechu
+BREATH_BAND_HZ = (0.12, 0.5)   # szukane pasmo częstotliwości oddechu [Hz]
+BREATH_AMP_THRESHOLD = 0.06   # minimalna amplituda piku FFT w paśmie oddechu
+BREATH_REPEAT_THRESHOLD = 0.18  # minimalny współczynnik powtarzalności cyklu (autokorelacja)
 
 # --- NADAJNIK (TX — ESP32 wysyłające ruch / pakiet CSI) ---
 TX_SERIAL_PORT = "COM5"       # tylko jeśli flashujesz lub podglądasz logi z TX
