@@ -24,6 +24,7 @@ def zapisz_zdarzenie_csv(
     poprzedni_stan: str,
     sciezka_csv: Path = EVENTS_CSV_PATH,
 ) -> str:
+    """Dopisuje nowy wpis do CSV wyłącznie przy zmianie złożonego stanu."""
     aktualny_stan = f"{czy_obecny}|{stan_ruchu}|{stan_oddechu}"
     if aktualny_stan == poprzedni_stan:
         return poprzedni_stan
@@ -58,7 +59,7 @@ def zapisz_zdarzenie_csv(
 def _zbuduj_macierz_z_bufora(bufor: deque[np.ndarray]) -> np.ndarray:
     """
     Wybiera najczęstszą długość ramek w buforze i składa z nich macierz 2D complex128.
-    Pojedyncze ucięte ramki z UART są automatycznie pomijane.
+    Pojedyncze ucięte ramki o innej liczbie podnośnych są pomijane.
     """
     lista_ramek = list(bufor)
     if len(lista_ramek) == 0:
@@ -98,9 +99,45 @@ def _zbuduj_macierz_z_bufora(bufor: deque[np.ndarray]) -> np.ndarray:
     return macierz
 
 
+def _oproznij_bufor_uart(
+    port,
+    bufor_ramek: deque[np.ndarray],
+    docelowy_mac: str,
+    sciezka_raw: Path | None,
+    maks_ramek_na_obieg: int = 250,
+) -> int:
+    """
+    Odczytuje wszystkie ramki aktualnie oczekujące w buforze UART,
+    aby zapobiec narastaniu opóźnień czasowych.
+    """
+    dodane = 0
+    for _ in range(maks_ramek_na_obieg):
+        ramka = csi_reader.read_csi_frame(
+            port=port,
+            docelowy_mac=docelowy_mac,
+            sciezka_zapisu_raw=sciezka_raw,
+        )
+        if ramka is not None and ramka.size > 0:
+            bufor_ramek.append(ramka)
+            dodane += 1
+
+        try:
+            oczekujace = int(port.in_waiting)
+        except Exception:
+            oczekujace = 0
+
+        if oczekujace <= 0:
+            break
+
+    return dodane
+
+
 def uruchom_na_zywo() -> None:
-    """Uruchamia odbiór CSI z ESP32 oraz okno wykresu na żywo."""
+    """Uruchamia odbiór CSI z ESP32, analizę DSP/detektorów oraz okno na żywo."""
     czestotliwosc_hz = float(config.SAMPLE_RATE_HZ)
+    if czestotliwosc_hz <= 0.0:
+        czestotliwosc_hz = 20.0
+
     dlugosc_bufora = int(round(max(float(config.BREATH_WINDOW_SEC), 10.0) * czestotliwosc_hz))
     if dlugosc_bufora < 32:
         dlugosc_bufora = 32
@@ -113,17 +150,22 @@ def uruchom_na_zywo() -> None:
         sciezka_raw = None
 
     timeout_odczytu = float(config.SERIAL_TIMEOUT_S)
-    if timeout_odczytu > 0.5:
-        timeout_odczytu = 0.5
+    if timeout_odczytu > 0.25:
+        timeout_odczytu = 0.25
+    if timeout_odczytu <= 0.0:
+        timeout_odczytu = 0.1
 
-    print(f"Otwieram port {config.RX_SERIAL_PORT} ({config.RX_BAUD_RATE} baud), TX_MAC='{config.TX_MAC}'...")
+    print(
+        f"Otwieram port {config.RX_SERIAL_PORT} ({config.RX_BAUD_RATE} baud), "
+        f"TX_MAC='{config.TX_MAC}'..."
+    )
     port = csi_reader.otworz_port_szeregowy(
         port=config.RX_SERIAL_PORT,
         baud_rate=config.RX_BAUD_RATE,
         timeout_s=timeout_odczytu,
     )
 
-    # Czyszczenie śmieci z bufora UART i pominięcie pierwszej potencjalnie uciętej linii
+    # Czyszczenie starych danych z wejścia i odrzucenie potencjalnie uciętej pierwszej linii
     try:
         port.reset_input_buffer()
         port.readline()
@@ -142,25 +184,30 @@ def uruchom_na_zywo() -> None:
     ostatni_wydruk = 0.0
     licznik_ramek = 0
     poprzedni_stan = ""
+    poprzedni_ruch = "spokoj"
+    licznik_obecnosci = 0
+
+    okno_szarpaniny_s = max(1.2, float(config.VARIANCE_WINDOW_SEC) * 1.5)
+    min_probek_szarpaniny = max(6, int(round(0.65 * czestotliwosc_hz)))
+    prog_amplitudy_oddechu = float(getattr(config, "BREATH_AMP_THRESHOLD", 0.15))
+    prog_powtarzalnosci_oddechu = float(getattr(config, "BREATH_REPEAT_THRESHOLD", 0.25))
 
     print("Start! Zamknij okno wykresu lub naciśnij Ctrl+C, aby zakończyć.")
 
     try:
         while okno.czy_otwarte():
-            ramka = csi_reader.read_csi_frame(
+            dodane = _oproznij_bufor_uart(
                 port=port,
+                bufor_ramek=bufor_ramek,
                 docelowy_mac=config.TX_MAC,
-                sciezka_zapisu_raw=sciezka_raw,
+                sciezka_raw=sciezka_raw,
             )
+            licznik_ramek += dodane
 
             teraz = time.time()
 
-            if ramka is not None and ramka.size > 0:
-                bufor_ramek.append(ramka)
-                licznik_ramek += 1
-
-            # Odświeżanie okna co ~0.25 s, żeby wykres nie zacinał odbioru
-            if (teraz - ostatnie_odswiezenie) >= 0.25:
+            # Odświeżanie co ~0.4 s zapewnia szybki czas reakcji bez zapychania CPU
+            if (teraz - ostatnie_odswiezenie) >= 0.4:
                 ostatnie_odswiezenie = teraz
                 macierz_csi = _zbuduj_macierz_z_bufora(bufor_ramek)
 
@@ -171,21 +218,38 @@ def uruchom_na_zywo() -> None:
                     wariancja = cechy["variance"]
                     sygnal_oddechu = cechy["primary_signal"]
 
-                    czy_obecny, ost_war = detectors.wykryj_obecnosc(
+                    surowa_obecnosc, ost_war = detectors.wykryj_obecnosc(
                         wariancja,
                         config.PRESENCE_VAR_THRESHOLD,
                     )
+
+                    # Krótka histereza obecności: szybkie wejście (2 odczyty), spokojne zejście (3)
+                    if surowa_obecnosc:
+                        if licznik_obecnosci < 2:
+                            licznik_obecnosci += 1
+                    else:
+                        if licznik_obecnosci > -3:
+                            licznik_obecnosci -= 1
+
+                    if licznik_obecnosci > 0:
+                        czy_obecny = True
+                    else:
+                        czy_obecny = False
+
                     stan_ruchu, _ = detectors.wykryj_gwaltowny_ruch(
                         wariancja,
                         config.SUDDEN_VAR_THRESHOLD,
                         czestotliwosc_hz=czestotliwosc_hz,
-                        okno_sekundy=config.VARIANCE_WINDOW_SEC,
+                        okno_sekundy=okno_szarpaniny_s,
+                        min_probek_skoku=min_probek_szarpaniny,
+                        poprzedni_stan=poprzedni_ruch,
                     )
+                    poprzedni_ruch = stan_ruchu
 
                     if not czy_obecny:
                         stan_oddechu = "brak (pusto)"
                         bpm = 0.0
-                    elif stan_ruchu != "spokoj":
+                    elif stan_ruchu == "szarpanina":
                         stan_oddechu = "ruch (wstrzymano)"
                         bpm = 0.0
                     else:
@@ -194,7 +258,8 @@ def uruchom_na_zywo() -> None:
                             czestotliwosc_hz=czestotliwosc_hz,
                             okno_sekundy=config.BREATH_WINDOW_SEC,
                             pasmo_hz=config.BREATH_BAND_HZ,
-                            prog_amplitudy=0.5,
+                            prog_amplitudy=prog_amplitudy_oddechu,
+                            prog_powtarzalnosci=prog_powtarzalnosci_oddechu,
                         )
 
                     poprzedni_stan = zapisz_zdarzenie_csv(
@@ -219,7 +284,9 @@ def uruchom_na_zywo() -> None:
 
                     if (teraz - ostatni_wydruk) >= float(config.PRINT_INTERVAL_S):
                         ostatni_wydruk = teraz
-                        print(f"[Ramki: {licznik_ramek} | Podnośne: {macierz_csi.shape[1]}] {opis}")
+                        print(
+                            f"[Ramki: {licznik_ramek} | Podnośne: {macierz_csi.shape[1]}] {opis}"
+                        )
                 else:
                     liczba_spojnych = int(macierz_csi.shape[0])
                     okno.aktualizuj(

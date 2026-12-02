@@ -1,243 +1,46 @@
-timestamp,obecny,ruch,oddech,bpm,wariancja
-2026-12-02 03:43:40.415,1,spokoj,brak_oddechu,0.0,8.4684
-2026-12-02 03:43:42.913,1,upadek,ruch (wstrzymano),0.0,11.7899
-2026-12-02 03:43:43.318,1,spokoj,brak_oddechu,0.0,9.7386
-2026-12-02 03:43:48.557,1,spokoj,oddech_ok,35.29,7.843
-2026-12-02 03:43:49.449,0,spokoj,brak (pusto),0.0,5.3419
-2026-12-02 03:43:49.918,1,spokoj,brak_oddechu,0.0,7.8843
-2026-12-02 03:49:01.719,1,upadek,ruch (wstrzymano),0.0,11.8635
-2026-12-02 03:49:02.101,1,spokoj,brak_oddechu,0.0,10.0964
-2026-12-02 03:49:02.451,1,upadek,ruch (wstrzymano),0.0,13.102
-2026-12-02 03:49:03.514,1,szarpanina,ruch (wstrzymano),0.0,12.6581
-2026-12-02 03:49:04.255,1,upadek,ruch (wstrzymano),0.0,11.7404
-2026-12-02 03:49:04.630,1,szarpanina,ruch (wstrzymano),0.0,15.5093
-2026-12-02 03:49:06.204,1,spokoj,brak_oddechu,0.0,10.5703
-2026-12-02 03:49:06.603,1,szarpanina,ruch (wstrzymano),0.0,11.8767
-2026-12-02 03:49:07.919,1,spokoj,brak_oddechu,0.0,8.8808
-2026-12-02 03:49:08.339,1,szarpanina,ruch (wstrzymano),0.0,10.2897
-2026-12-02 03:49:33.602,1,spokoj,brak_oddechu,0.0,10.1
-2026-12-02 03:49:35.454,1,spokoj,oddech_ok,13.79,10.2308
-2026-12-02 03:49:36.055,1,szarpanina,ruch (wstrzymano),0.0,11.6053
-2026-12-02 03:58:14.071,1,upadek,ruch (wstrzymano),0.0,11.8866
-2026-12-02 03:58:14.441,1,spokoj,brak_oddechu,0.0,11.4689
-2026-12-02 03:58:14.794,1,upadek,ruch (wstrzymano),0.0,13.6083
-2026-12-02 03:58:15.522,1,szarpanina,ruch (wstrzymano),0.0,12.377
-2026-12-02 03:58:15.907,1,spokoj,brak_oddechu,0.0,10.426
-2026-12-02 03:58:16.672,1,szarpanina,ruch (wstrzymano),0.0,10.3096
-2026-12-02 03:58:17.076,1,spokoj,brak_oddechu,0.0,10.1592
-2026-12-02 03:58:22.901,1,spokoj,oddech_ok,29.27,9.4934
-2026-12-02 03:58:24.665,1,upadek,ruch (wstrzymano),0.0,11.8476
-2026-12-02 03:58:27.792,1,spokoj,brak_oddechu,0.0,11.2923
-2026-12-02 03:58:28.316,1,szarpanina,ruch (wstrzymano),0.0,12.7267
-2026-12-02 03:58:57.890,1,spokoj,brak_oddechu,0.0,8.813
-2026-12-02 04:04:59.264,0,spokoj,brak (pusto),0.0,6.0395
-2026-12-02 04:04:59.627,1,spokoj,brak_oddechu,0.0,6.9826
-2026-12-02 04:05:07.389,1,spokoj,oddech_ok,32.43,8.0069
-2026-12-02 04:05:08.249,1,spokoj,brak_oddechu,0.0,7.5927
-2026-12-02 04:05:10.058,1,spokoj,oddech_ok,27.91,6.7346
-2026-12-02 04:08:47.401,0,spokoj,brak (pusto),0.0,6.0492
-2026-12-02 04:08:50.750,1,spokoj,brak_oddechu,0.0,7.395
-2026-12-02 04:09:04.128,1,upadek,ruch (wstrzymano),0.0,12.741
-2026-12-02 04:09:06.690,1,spokoj,brak_oddechu,0.0,11.1175
-2026-12-02 04:09:16.974,1,upadek,ruch (wstrzymano),0.0,12.6097
-2026-12-02 04:09:18.434,1,szarpanina,ruch (wstrzymano),0.0,13.4502
-2026-12-02 04:33:27.996,1,spokoj,brak_oddechu,0.0,10.5223
-2026-12-02 04:33:28.359,1,upadek,ruch (wstrzymano),0.0,11.7491
-2026-12-02 04:33:31.368,1,szarpanina,ruch (wstrzymano),0.0,12.7476
-2026-12-02 04:34:14.658,1,upadek,ruch (wstrzymano),0.0,12.0857
-2026-12-02 04:34:16.074,1,szarpanina,ruch (wstrzymano),0.0,14.1715
-2026-12-02 04:44:08.581,0,spokoj,brak (pusto),0.0,5.2917
-2026-12-02 04:44:11.512,1,spokoj,brak_oddechu,0.0,8.0166
-2026-12-02 04:44:11.892,0,spokoj,brak (pusto),0.0,7.6469
-2026-12-02 04:44:14.768,1,spokoj,brak_oddechu,0.0,8.0379
-2026-12-02 04:44:15.622,0,spokoj,brak (pusto),0.0,7.6297
-2026-12-02 04:44:16.138,1,spokoj,brak_oddechu,0.0,8.2791
-2026-12-02 04:44:16.568,1,spokoj,oddech_ok,35.29,8.473
-2026-12-02 04:44:17.002,0,spokoj,brak (pusto),0.0,7.2818
-2026-12-02 04:44:19.632,1,spokoj,oddech_ok,31.58,8.4215
-2026-12-02 04:44:20.557,1,spokoj,brak_oddechu,0.0,9.354
-2026-12-02 04:44:22.921,1,spokoj,oddech_ok,27.91,9.7935
-2026-12-02 04:44:30.058,1,spokoj,brak_oddechu,0.0,11.3441
-2026-12-02 04:44:32.588,1,spokoj,oddech_ok,20.69,12.3771
-2026-12-02 04:44:33.675,1,spokoj,brak_oddechu,0.0,13.1653
-2026-12-02 04:44:34.760,1,spokoj,oddech_ok,19.35,12.7439
-2026-12-02 04:44:35.296,1,spokoj,brak_oddechu,0.0,14.2252
-2026-12-02 04:44:36.397,1,spokoj,oddech_ok,18.46,13.8062
-2026-12-02 04:44:43.396,1,spokoj,brak_oddechu,0.0,12.1605
-2026-12-02 04:44:45.819,1,spokoj,oddech_ok,31.17,13.2712
-2026-12-02 04:44:47.027,1,spokoj,brak_oddechu,0.0,12.9973
-2026-12-02 04:47:58.356,1,spokoj,brak_oddechu,0.0,8.6038
-2026-12-02 04:48:11.199,1,upadek,ruch (wstrzymano),0.0,14.3235
-2026-12-02 04:48:13.614,1,spokoj,brak_oddechu,0.0,13.8854
-2026-12-02 04:48:14.115,1,szarpanina,ruch (wstrzymano),0.0,13.8078
-2026-12-02 04:48:14.612,1,spokoj,brak_oddechu,0.0,13.6989
-2026-12-02 04:48:15.146,1,szarpanina,ruch (wstrzymano),0.0,14.2783
-2026-12-02 04:48:45.661,1,spokoj,brak_oddechu,0.0,10.7303
-2026-12-02 04:52:12.110,1,spokoj,brak_oddechu,0.0,6.1446
-2026-12-02 04:53:16.138,1,spokoj,brak_oddechu,0.0,8.1278
-2026-12-02 04:53:25.609,1,upadek,ruch (wstrzymano),0.0,14.6244
-2026-12-02 04:53:26.536,1,szarpanina,ruch (wstrzymano),0.0,15.6325
-2026-12-02 04:53:27.930,1,spokoj,oddech_ok,26.09,11.8801
-2026-12-02 04:53:35.449,1,upadek,ruch (wstrzymano),0.0,14.64
-2026-12-02 04:53:36.533,1,spokoj,oddech_ok,19.05,13.3279
-2026-12-02 04:54:25.409,1,spokoj,brak_oddechu,0.0,9.214
-2026-12-02 04:54:32.828,1,spokoj,oddech_ok,34.29,10.4354
-2026-12-02 04:54:38.853,1,upadek,ruch (wstrzymano),0.0,14.0038
-2026-12-02 04:54:39.381,1,spokoj,oddech_ok,24.49,10.4262
-2026-12-02 04:55:13.364,1,spokoj,brak_oddechu,0.0,8.3023
-2026-12-02 04:55:21.165,1,spokoj,oddech_ok,35.29,10.906
-2026-12-02 04:56:03.933,1,spokoj,brak_oddechu,0.0,9.8414
-2026-12-02 04:56:12.639,1,spokoj,oddech_ok,32.43,9.7891
-2026-12-02 04:56:47.929,1,upadek,ruch (wstrzymano),0.0,14.1274
-2026-12-02 04:56:48.628,1,spokoj,oddech_ok,12.0,12.9382
-2026-12-02 04:57:17.453,1,spokoj,brak_oddechu,0.0,9.7528
-2026-12-02 04:57:26.046,1,spokoj,oddech_ok,24.66,6.7458
-2026-12-02 04:57:55.566,1,spokoj,brak_oddechu,0.0,11.6288
-2026-12-02 04:58:03.184,1,upadek,ruch (wstrzymano),0.0,14.0922
-2026-12-02 04:58:04.362,1,spokoj,brak_oddechu,0.0,13.2001
-2026-12-02 04:58:07.622,1,spokoj,oddech_ok,35.29,11.8391
-2026-12-02 04:58:40.935,1,spokoj,brak_oddechu,0.0,11.8829
-2026-12-02 04:58:42.124,1,spokoj,oddech_ok,27.27,12.809
-2026-12-02 04:58:42.727,1,spokoj,brak_oddechu,0.0,12.9896
-2026-12-02 04:58:59.224,1,upadek,ruch (wstrzymano),0.0,14.0221
-2026-12-02 04:58:59.910,1,spokoj,brak_oddechu,0.0,13.1455
-2026-12-02 04:59:05.476,1,upadek,ruch (wstrzymano),0.0,14.2712
-2026-12-02 04:59:08.998,1,spokoj,brak_oddechu,0.0,13.1254
-2026-12-02 05:00:12.719,1,spokoj,brak_oddechu,0.0,11.0893
-2026-12-02 05:00:14.136,1,upadek,ruch (wstrzymano),0.0,14.5701
-2026-12-02 05:00:14.495,1,spokoj,brak_oddechu,0.0,12.9661
-2026-12-02 05:00:19.637,1,spokoj,oddech_ok,35.29,8.2991
-2026-12-02 05:00:32.872,1,spokoj,brak_oddechu,0.0,13.7586
-2026-12-02 05:00:37.134,1,spokoj,oddech_ok,35.82,12.2319
-2026-12-02 05:00:37.687,1,spokoj,brak_oddechu,0.0,11.2266
-2026-12-02 05:00:42.231,1,upadek,ruch (wstrzymano),0.0,14.668
-2026-12-02 05:00:42.830,1,spokoj,brak_oddechu,0.0,12.9216
-2026-12-02 05:00:50.170,1,spokoj,oddech_ok,13.79,8.6028
-2026-12-02 05:38:34.313,1,spokoj,brak_oddechu,0.0,7.1772
-2026-12-02 05:38:45.449,1,spokoj,oddech_ok,35.29,11.561
-2026-12-02 05:38:47.731,1,spokoj,brak_oddechu,0.0,11.6356
-2026-12-02 05:54:08.715,1,spokoj,brak_oddechu,0.0,8.9818
-2026-12-02 05:54:11.621,1,upadek,ruch (wstrzymano),0.0,14.6015
-2026-12-02 05:54:12.136,1,spokoj,brak_oddechu,0.0,13.9746
-2026-12-02 05:54:12.652,1,upadek,ruch (wstrzymano),0.0,14.7366
-2026-12-02 05:54:13.184,1,spokoj,brak_oddechu,0.0,13.9262
-2026-12-02 05:54:20.636,1,spokoj,oddech_ok,32.43,13.6291
-2026-12-02 05:54:21.883,1,szarpanina,ruch (wstrzymano),0.0,14.1464
-2026-12-02 05:54:23.829,1,spokoj,brak_oddechu,0.0,10.3554
-2026-12-02 05:55:01.521,1,spokoj,brak_oddechu,0.0,8.6124
-2026-12-02 05:55:15.460,1,upadek,ruch (wstrzymano),0.0,14.1672
-2026-12-02 05:55:16.114,1,spokoj,brak_oddechu,0.0,13.3247
-2026-12-02 05:55:17.310,1,spokoj,oddech_ok,30.0,13.7849
-2026-12-02 05:55:20.424,1,upadek,ruch (wstrzymano),0.0,14.4665
-2026-12-02 05:55:23.507,1,szarpanina,ruch (wstrzymano),0.0,14.1382
-2026-12-02 05:55:24.160,1,spokoj,oddech_ok,24.49,12.6092
-2026-12-02 05:55:36.105,1,spokoj,brak_oddechu,0.0,8.4312
-2026-12-02 05:55:41.339,1,spokoj,oddech_ok,17.65,8.4577
-2026-12-02 05:55:42.107,1,spokoj,brak_oddechu,0.0,8.9867
-2026-12-02 05:56:41.568,1,spokoj,brak_oddechu,0.0,8.073
-2026-12-02 05:57:00.107,1,spokoj,oddech_ok,35.29,9.9919
-2026-12-02 05:57:11.102,1,upadek,ruch (wstrzymano),0.0,14.024
-2026-12-02 05:57:12.332,1,spokoj,oddech_ok,26.09,13.3853
-2026-12-02 05:57:13.550,1,upadek,ruch (wstrzymano),0.0,14.5549
-2026-12-02 05:57:14.805,1,spokoj,oddech_ok,25.0,12.9508
-2026-12-02 05:57:16.030,1,upadek,ruch (wstrzymano),0.0,15.3124
-2026-12-02 05:57:23.009,1,szarpanina,ruch (wstrzymano),0.0,14.5109
-2026-12-02 05:57:24.946,1,spokoj,oddech_ok,22.22,13.7758
-2026-12-02 05:57:27.591,1,szarpanina,ruch (wstrzymano),0.0,14.0556
-2026-12-02 05:57:28.998,1,spokoj,oddech_ok,21.05,13.1075
-2026-12-02 05:57:49.916,1,spokoj,brak_oddechu,0.0,8.8785
-2026-12-02 05:58:01.149,1,spokoj,oddech_ok,15.0,12.0949
-2026-12-02 05:58:01.991,1,spokoj,brak_oddechu,0.0,12.9306
-2026-12-02 05:58:04.483,1,upadek,ruch (wstrzymano),0.0,14.549
-2026-12-02 05:58:08.510,1,szarpanina,ruch (wstrzymano),0.0,17.3074
-2026-12-02 05:59:00.282,1,spokoj,brak_oddechu,0.0,11.6931
-2026-12-02 05:59:53.396,1,spokoj,brak_oddechu,0.0,7.0462
-2026-12-02 06:00:06.683,1,spokoj,oddech_ok,35.29,12.4869
-2026-12-02 06:00:32.796,1,spokoj,brak_oddechu,0.0,11.3874
-2026-12-02 06:00:33.534,1,spokoj,oddech_ok,35.82,10.9495
-2026-12-02 06:00:59.296,1,spokoj,brak_oddechu,0.0,10.0856
-2026-12-02 06:01:07.434,1,spokoj,oddech_ok,35.64,9.5026
-2026-12-02 06:02:27.624,1,upadek,ruch (wstrzymano),0.0,15.0091
-2026-12-02 06:02:34.002,1,szarpanina,ruch (wstrzymano),0.0,15.4395
-2026-12-02 06:03:05.229,1,spokoj,brak_oddechu,0.0,10.0807
-2026-12-02 06:03:10.691,1,upadek,ruch (wstrzymano),0.0,14.4783
-2026-12-02 06:03:13.423,1,szarpanina,ruch (wstrzymano),0.0,14.4083
-2026-12-02 06:03:29.085,1,spokoj,oddech_ok,22.22,10.1146
-2026-12-02 06:03:37.797,1,upadek,ruch (wstrzymano),0.0,15.2147
-2026-12-02 06:03:38.553,1,spokoj,oddech_ok,17.91,12.8285
-2026-12-02 06:03:47.968,1,upadek,ruch (wstrzymano),0.0,14.4094
-2026-12-02 06:03:48.772,1,spokoj,oddech_ok,15.19,13.5565
-2026-12-02 06:05:13.091,1,spokoj,brak_oddechu,0.0,10.3965
-2026-12-02 06:05:15.501,1,upadek,ruch (wstrzymano),0.0,14.153
-2026-12-02 06:05:16.496,1,szarpanina,ruch (wstrzymano),0.0,15.4074
-2026-12-02 06:05:17.010,1,upadek,ruch (wstrzymano),0.0,15.2775
-2026-12-02 06:05:17.512,1,szarpanina,ruch (wstrzymano),0.0,14.9146
-2026-12-02 06:05:30.268,1,spokoj,oddech_ok,26.09,10.9709
-2026-12-02 06:06:11.114,1,upadek,ruch (wstrzymano),0.0,14.2262
-2026-12-02 06:06:15.715,1,szarpanina,ruch (wstrzymano),0.0,14.0416
-2026-12-02 06:06:38.820,1,spokoj,brak_oddechu,0.0,7.8059
-2026-12-02 06:06:48.881,1,spokoj,oddech_ok,35.29,9.597
-2026-12-02 06:06:53.757,1,spokoj,brak_oddechu,0.0,11.9858
-2026-12-02 06:07:04.231,1,upadek,ruch (wstrzymano),0.0,14.4648
-2026-12-02 06:07:05.818,1,spokoj,brak_oddechu,0.0,12.2682
-2026-12-02 06:12:42.448,1,spokoj,brak_oddechu,0.0,12.5583
-2026-12-02 06:12:45.332,1,upadek,ruch (wstrzymano),0.0,14.029
-2026-12-02 06:12:45.836,1,spokoj,brak_oddechu,0.0,13.8435
-2026-12-02 06:12:46.342,1,upadek,ruch (wstrzymano),0.0,14.9055
-2026-12-02 06:12:48.065,1,szarpanina,ruch (wstrzymano),0.0,15.2014
-2026-12-02 06:13:01.423,1,spokoj,brak_oddechu,0.0,10.4624
-2026-12-02 06:13:02.110,1,spokoj,oddech_ok,25.0,10.0337
-2026-12-02 06:13:18.476,1,upadek,ruch (wstrzymano),0.0,14.0119
-2026-12-02 06:13:19.294,1,spokoj,oddech_ok,33.33,13.2008
-2026-12-02 06:13:41.740,1,spokoj,brak_oddechu,0.0,9.4493
-2026-12-02 06:13:56.078,1,spokoj,oddech_ok,28.57,8.4693
-2026-12-02 06:14:01.666,0,spokoj,brak (pusto),0.0,4.2537
-2026-12-02 06:14:02.360,1,spokoj,oddech_ok,23.53,6.0643
-2026-12-02 06:20:19.661,0,spokoj,brak (pusto),0.0,6.644
-2026-12-02 06:20:24.925,1,spokoj,brak_oddechu,0.0,10.0109
-2026-12-02 06:20:30.009,1,spokoj,oddech_ok,35.29,11.3184
-2026-12-02 06:20:33.655,0,spokoj,brak (pusto),0.0,9.5905
-2026-12-02 06:20:35.710,1,spokoj,oddech_ok,29.27,10.7481
-2026-12-02 06:20:37.589,0,spokoj,brak (pusto),0.0,9.1634
-2026-12-02 06:20:59.634,1,spokoj,oddech_ok,32.88,10.7149
-2026-12-02 06:21:11.334,0,spokoj,brak (pusto),0.0,9.4886
-2026-12-02 06:21:22.618,1,spokoj,oddech_ok,12.24,10.6087
-2026-12-02 06:21:23.559,0,spokoj,brak (pusto),0.0,9.9043
-2026-12-02 06:21:24.588,1,spokoj,brak_oddechu,0.0,10.7477
-2026-12-02 06:21:26.557,0,spokoj,brak (pusto),0.0,9.1509
-2026-12-02 06:21:38.207,1,spokoj,brak_oddechu,0.0,10.1701
-2026-12-02 06:21:40.206,0,spokoj,brak (pusto),0.0,9.852
-2026-12-02 06:21:59.534,1,spokoj,oddech_ok,18.6,10.5388
-2026-12-02 06:22:01.904,0,spokoj,brak (pusto),0.0,8.8167
-2026-12-02 06:22:07.647,1,spokoj,oddech_ok,17.65,13.666
-2026-12-02 06:22:14.680,1,upadek,ruch (wstrzymano),0.0,15.1457
-2026-12-02 06:22:15.871,1,spokoj,oddech_ok,16.78,14.8943
-2026-12-02 06:22:17.049,1,upadek,ruch (wstrzymano),0.0,15.5732
-2026-12-02 06:22:20.745,1,szarpanina,ruch (wstrzymano),0.0,15.9476
-2026-12-02 06:22:29.179,0,szarpanina,brak (pusto),0.0,9.7855
-2026-12-02 06:22:44.112,0,spokoj,brak (pusto),0.0,9.5029
-2026-12-02 06:22:53.105,1,spokoj,oddech_ok,21.05,10.5263
-2026-12-02 06:23:23.739,0,spokoj,brak (pusto),0.0,9.9697
-2026-12-02 06:23:25.120,1,spokoj,oddech_ok,18.65,10.5577
-2026-12-02 06:23:32.163,0,spokoj,brak (pusto),0.0,9.8045
-2026-12-02 06:23:33.605,1,spokoj,oddech_ok,18.18,11.3574
-2026-12-02 06:23:40.774,1,spokoj,brak_oddechu,0.0,10.7158
-2026-12-02 06:23:43.719,1,spokoj,oddech_ok,18.0,12.2851
-2026-12-02 06:23:45.164,1,spokoj,brak_oddechu,0.0,11.4566
-2026-12-02 06:23:46.600,1,spokoj,oddech_ok,18.0,11.3499
-2026-12-02 06:23:48.088,1,spokoj,brak_oddechu,0.0,11.6512
-2026-12-02 06:24:01.045,0,spokoj,brak (pusto),0.0,9.5563
-2026-12-02 06:24:02.833,1,spokoj,brak_oddechu,0.0,11.4424
-2026-12-02 06:24:06.311,0,spokoj,brak (pusto),0.0,9.7322
-2026-12-02 06:24:12.057,1,spokoj,brak_oddechu,0.0,10.282
-2026-12-02 06:24:22.357,0,spokoj,brak (pusto),0.0,9.2677
-2026-12-02 06:24:24.122,1,spokoj,brak_oddechu,0.0,10.2393
-2026-12-02 06:25:29.925,0,spokoj,brak (pusto),0.0,9.5644
-2026-12-02 06:26:09.033,1,spokoj,brak_oddechu,0.0,10.6597
-2026-12-02 06:26:21.069,1,upadek,ruch (wstrzymano),0.0,15.3957
-2026-12-02 06:26:29.909,1,szarpanina,ruch (wstrzymano),0.0,16.1498
-2026-12-02 06:27:12.199,0,spokoj,brak (pusto),0.0,9.24
-2026-12-02 06:27:15.156,1,spokoj,brak_oddechu,0.0,10.4444
-2026-12-02 06:27:38.416,1,upadek,ruch (wstrzymano),0.0,15.1944
-2026-12-02 06:27:45.572,1,szarpanina,ruch (wstrzymano),0.0,16.5694
-2026-12-02 06:35:18.251,0,spokoj,brak (pusto),0.0,6.1488
+2026-12-02 06:55:07.277,1,spokoj,za_malo_danych,0.0,10.5089
+2026-12-02 06:55:16.740,0,spokoj,brak (pusto),0.0,9.7196
+2026-12-02 06:55:22.328,1,spokoj,za_malo_danych,0.0,12.515
+2026-12-02 06:55:24.004,1,upadek,za_malo_danych,0.0,15.1156
+2026-12-02 06:55:24.443,1,spokoj,za_malo_danych,0.0,13.8952
+2026-12-02 06:55:24.891,1,upadek,za_malo_danych,0.0,14.3456
+2026-12-02 06:55:25.624,1,spokoj,za_malo_danych,0.0,13.0707
+2026-12-02 06:55:27.088,1,szarpanina,ruch (wstrzymano),0.0,14.2364
+2026-12-02 06:55:35.270,0,szarpanina,brak (pusto),0.0,9.313
+2026-12-02 06:55:42.494,1,szarpanina,ruch (wstrzymano),0.0,12.6277
+2026-12-02 06:55:46.160,1,spokoj,oddech_ok,26.67,14.7513
+2026-12-02 06:55:55.071,1,upadek,oddech_ok,25.53,15.0522
+2026-12-02 06:55:57.148,1,spokoj,oddech_ok,25.53,12.9063
+2026-12-02 06:56:01.562,0,spokoj,brak (pusto),0.0,9.398
+2026-12-02 06:56:09.990,1,spokoj,oddech_ok,17.65,11.1744
+2026-12-02 06:56:13.286,1,upadek,oddech_ok,17.14,15.127
+2026-12-02 06:56:14.190,1,szarpanina,ruch (wstrzymano),0.0,15.1782
+2026-12-02 06:56:15.082,1,spokoj,oddech_ok,17.14,13.4817
+2026-12-02 06:56:15.928,1,szarpanina,ruch (wstrzymano),0.0,13.2894
+2026-12-02 06:56:17.698,1,spokoj,oddech_ok,12.37,12.1785
+2026-12-02 06:56:18.580,1,szarpanina,ruch (wstrzymano),0.0,12.1457
+2026-12-02 06:56:20.382,1,spokoj,oddech_ok,12.37,12.3903
+2026-12-02 06:56:22.225,1,szarpanina,ruch (wstrzymano),0.0,11.2522
+2026-12-02 06:56:24.132,0,szarpanina,brak (pusto),0.0,8.9065
+2026-12-02 06:56:27.050,1,szarpanina,ruch (wstrzymano),0.0,10.632
+2026-12-02 06:56:28.911,1,spokoj,brak_oddechu,0.0,12.0311
+2026-12-02 06:56:33.818,1,spokoj,oddech_ok,17.65,12.3558
+2026-12-02 06:56:37.936,1,szarpanina,ruch (wstrzymano),0.0,15.6312
+2026-12-02 06:56:54.359,0,szarpanina,brak (pusto),0.0,9.5504
+2026-12-02 06:56:55.423,1,spokoj,oddech_ok,9.6,11.6573
+2026-12-02 06:57:01.998,0,spokoj,brak (pusto),0.0,9.6689
+2026-12-02 06:57:03.107,1,spokoj,oddech_ok,23.08,10.7402
+2026-12-02 06:57:08.445,0,spokoj,brak (pusto),0.0,9.3261
+2026-12-02 06:57:09.526,1,spokoj,oddech_ok,9.52,11.1219
+2026-12-02 06:57:11.706,1,upadek,oddech_ok,9.52,15.0811
+2026-12-02 06:57:13.943,1,spokoj,oddech_ok,9.45,12.2224
+2026-12-02 06:57:37.780,0,spokoj,brak (pusto),0.0,7.5038
+2026-12-02 06:57:41.242,1,spokoj,za_malo_danych,0.0,12.2926
+2026-12-02 06:57:50.128,0,spokoj,brak (pusto),0.0,8.8727
+2026-12-02 06:57:58.548,1,spokoj,brak_oddechu,0.0,13.8066
+2026-12-02 06:58:01.984,1,upadek,brak_oddechu,0.0,15.1323
+2026-12-02 06:58:02.543,1,spokoj,brak_oddechu,0.0,12.6417
+2026-12-02 06:58:03.092,1,upadek,brak_oddechu,0.0,14.169
+2026-12-02 06:58:04.237,1,spokoj,brak_oddechu,0.0,14.5806
+2026-12-02 06:58:04.809,1,upadek,brak_oddechu,0.0,15.2783
+2026-12-02 06:58:06.561,1,szarpanina,ruch (wstrzymano),0.0,14.8574
